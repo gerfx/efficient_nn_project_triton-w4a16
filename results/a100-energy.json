@@ -1,0 +1,1705 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-03T11:59:18.771259+00:00",
+  "environment": {
+    "platform": "Linux-6.8.0-1058-nvidia-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "torch": "2.8.0+cu126",
+    "triton": "3.4.0",
+    "cuda": "12.6",
+    "driver": "595.71.05",
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "compute_capability": [
+      8,
+      0
+    ],
+    "total_memory_bytes": 85094825984,
+    "device": "cuda:0",
+    "nvml_index": 0,
+    "cuda_uuid_verified": true
+  },
+  "parameters": {
+    "tuning_file": "results/matmul.json",
+    "seconds_per_window": 2.0,
+    "paired_repeats": 3,
+    "seed": 0,
+    "smoke": false,
+    "weight_source": "synthetic_fp16",
+    "allow_bf16_reduced_precision_reduction": false
+  },
+  "method": {
+    "counter": "nvmlDeviceGetTotalEnergyConsumption",
+    "scope": "gross energy of the NVML board, including its idle draw and other activity",
+    "idle_subtracted": false,
+    "window": "wall time between cumulative mJ readings, with synchronized CUDA graph replays",
+    "workload": "matching matrix shapes, shared BF16 input and preallocated BF16 output",
+    "excluded": "compilation, quantization, CUDA graph capture, calibration and per-window warmup",
+    "limitations": "shared board activity affects readings; GPU telemetry is not process or system energy"
+  },
+  "cases": [
+    {
+      "layers": "q_proj/o_proj",
+      "m": 128,
+      "n": 2048,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 256,
+        "int4": 69
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124321298288,
+            "energy_end_mj": 1124321732732,
+            "elapsed_seconds": 2.011951883,
+            "board_joules": 434.444,
+            "board_watts": 215.93160535837725,
+            "gemms": 153600,
+            "board_joules_per_gemm": 0.0028284114583333334,
+            "wall_ms_per_gemm": 0.013098645071614583
+          },
+          "int4": {
+            "energy_start_mj": 1124321754024,
+            "energy_end_mj": 1124322125504,
+            "elapsed_seconds": 2.009443177,
+            "board_joules": 371.48,
+            "board_watts": 184.86713346858676,
+            "gemms": 34500,
+            "board_joules_per_gemm": 0.010767536231884058,
+            "wall_ms_per_gemm": 0.05824472976811595
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124322143890,
+            "energy_end_mj": 1124322515227,
+            "elapsed_seconds": 2.009397174,
+            "board_joules": 371.337,
+            "board_watts": 184.80020018182825,
+            "gemms": 34500,
+            "board_joules_per_gemm": 0.010763391304347825,
+            "wall_ms_per_gemm": 0.05824339634782609
+          },
+          "bf16": {
+            "energy_start_mj": 1124322533661,
+            "energy_end_mj": 1124322968608,
+            "elapsed_seconds": 2.010779775,
+            "board_joules": 434.947,
+            "board_watts": 216.3076262292324,
+            "gemms": 153600,
+            "board_joules_per_gemm": 0.0028316861979166665,
+            "wall_ms_per_gemm": 0.01309101416015625
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124323011984,
+            "energy_end_mj": 1124323449748,
+            "elapsed_seconds": 2.011189507,
+            "board_joules": 437.764,
+            "board_watts": 217.6642223302928,
+            "gemms": 153600,
+            "board_joules_per_gemm": 0.002850026041666667,
+            "wall_ms_per_gemm": 0.013093681686197917
+          },
+          "int4": {
+            "energy_start_mj": 1124323468792,
+            "energy_end_mj": 1124323841804,
+            "elapsed_seconds": 2.009240366,
+            "board_joules": 373.012,
+            "board_watts": 185.6482710142804,
+            "gemms": 34500,
+            "board_joules_per_gemm": 0.010811942028985506,
+            "wall_ms_per_gemm": 0.058238851188405806
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.0028316861979166665,
+          "board_watts": 216.3076262292324,
+          "wall_ms_per_gemm": 0.013093681686197917
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.010767536231884058,
+          "board_watts": 184.86713346858676,
+          "wall_ms_per_gemm": 0.05824339634782609
+        },
+        "int4_over_bf16_joules_per_gemm": 3.8010537015954267
+      }
+    },
+    {
+      "layers": "q_proj/o_proj",
+      "m": 512,
+      "n": 2048,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 121,
+        "int4": 29
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124323879432,
+            "energy_end_mj": 1124324253884,
+            "elapsed_seconds": 2.005736863,
+            "board_joules": 374.452,
+            "board_watts": 186.69049111453657,
+            "gemms": 14500,
+            "board_joules_per_gemm": 0.025824275862068966,
+            "wall_ms_per_gemm": 0.13832668020689656
+          },
+          "bf16": {
+            "energy_start_mj": 1124324296403,
+            "energy_end_mj": 1124324787587,
+            "elapsed_seconds": 2.021182364,
+            "board_joules": 491.184,
+            "board_watts": 243.018150538345,
+            "gemms": 61710,
+            "board_joules_per_gemm": 0.007959552746718522,
+            "wall_ms_per_gemm": 0.03275291466537028
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124324811677,
+            "energy_end_mj": 1124325301076,
+            "elapsed_seconds": 2.004531798,
+            "board_joules": 489.399,
+            "board_watts": 244.14628916752162,
+            "gemms": 61105,
+            "board_joules_per_gemm": 0.008009148187546028,
+            "wall_ms_per_gemm": 0.03280470989280746
+          },
+          "int4": {
+            "energy_start_mj": 1124325322310,
+            "energy_end_mj": 1124325698686,
+            "elapsed_seconds": 2.004919036,
+            "board_joules": 376.376,
+            "board_watts": 187.7262838258572,
+            "gemms": 14500,
+            "board_joules_per_gemm": 0.025956965517241377,
+            "wall_ms_per_gemm": 0.13827027834482758
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124325717154,
+            "energy_end_mj": 1124326092846,
+            "elapsed_seconds": 2.004766121,
+            "board_joules": 375.692,
+            "board_watts": 187.39941585435443,
+            "gemms": 14500,
+            "board_joules_per_gemm": 0.025909793103448275,
+            "wall_ms_per_gemm": 0.1382597324827586
+          },
+          "bf16": {
+            "energy_start_mj": 1124326113111,
+            "energy_end_mj": 1124326603636,
+            "elapsed_seconds": 2.022581982,
+            "board_joules": 490.525,
+            "board_watts": 242.5241618710316,
+            "gemms": 61710,
+            "board_joules_per_gemm": 0.007948873764381786,
+            "wall_ms_per_gemm": 0.03277559523578027
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.007959552746718522,
+          "board_watts": 243.018150538345,
+          "wall_ms_per_gemm": 0.03277559523578027
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.025909793103448275,
+          "board_watts": 187.39941585435443,
+          "wall_ms_per_gemm": 0.13827027834482758
+        },
+        "int4_over_bf16_joules_per_gemm": 3.2444380587484036
+      }
+    },
+    {
+      "layers": "q_proj/o_proj",
+      "m": 2048,
+      "n": 2048,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 33,
+        "int4": 9
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124326672794,
+            "energy_end_mj": 1124327192305,
+            "elapsed_seconds": 2.017373682,
+            "board_joules": 519.511,
+            "board_watts": 257.5184779276802,
+            "gemms": 16830,
+            "board_joules_per_gemm": 0.030868152109328577,
+            "wall_ms_per_gemm": 0.1198677172905526
+          },
+          "int4": {
+            "energy_start_mj": 1124327217516,
+            "energy_end_mj": 1124327637627,
+            "elapsed_seconds": 2.00916141,
+            "board_joules": 420.111,
+            "board_watts": 209.09768518797102,
+            "gemms": 4410,
+            "board_joules_per_gemm": 0.09526326530612245,
+            "wall_ms_per_gemm": 0.455592156462585
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124327658442,
+            "energy_end_mj": 1124328077963,
+            "elapsed_seconds": 2.008388118,
+            "board_joules": 419.521,
+            "board_watts": 208.88442639153277,
+            "gemms": 4410,
+            "board_joules_per_gemm": 0.0951294784580499,
+            "wall_ms_per_gemm": 0.4554168068027211
+          },
+          "bf16": {
+            "energy_start_mj": 1124328124330,
+            "energy_end_mj": 1124328645015,
+            "elapsed_seconds": 2.016917425,
+            "board_joules": 520.685,
+            "board_watts": 258.1588088565401,
+            "gemms": 16830,
+            "board_joules_per_gemm": 0.030937908496732024,
+            "wall_ms_per_gemm": 0.11984060754604871
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124328670613,
+            "energy_end_mj": 1124329191987,
+            "elapsed_seconds": 2.019188171,
+            "board_joules": 521.374,
+            "board_watts": 258.2097139276476,
+            "gemms": 16830,
+            "board_joules_per_gemm": 0.030978847296494357,
+            "wall_ms_per_gemm": 0.11997553006535949
+          },
+          "int4": {
+            "energy_start_mj": 1124329215429,
+            "energy_end_mj": 1124329637192,
+            "elapsed_seconds": 2.008423465,
+            "board_joules": 421.763,
+            "board_watts": 209.9970486054842,
+            "gemms": 4410,
+            "board_joules_per_gemm": 0.09563786848072561,
+            "wall_ms_per_gemm": 0.4554248219954648
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.030937908496732024,
+          "board_watts": 258.1588088565401,
+          "wall_ms_per_gemm": 0.1198677172905526
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.09526326530612245,
+          "board_watts": 209.09768518797102,
+          "wall_ms_per_gemm": 0.4554248219954648
+        },
+        "int4_over_bf16_joules_per_gemm": 3.086134374636997
+      }
+    },
+    {
+      "layers": "k_proj/v_proj",
+      "m": 128,
+      "n": 512,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 256,
+        "int4": 100
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124329686880,
+            "energy_end_mj": 1124329946914,
+            "elapsed_seconds": 2.0161052,
+            "board_joules": 260.034,
+            "board_watts": 128.97838862773628,
+            "gemms": 50500,
+            "board_joules_per_gemm": 0.005149188118811881,
+            "wall_ms_per_gemm": 0.039922875247524754
+          },
+          "bf16": {
+            "energy_start_mj": 1124329960457,
+            "energy_end_mj": 1124330274754,
+            "elapsed_seconds": 2.007741823,
+            "board_joules": 314.297,
+            "board_watts": 156.54253769061424,
+            "gemms": 225280,
+            "board_joules_per_gemm": 0.0013951393821022729,
+            "wall_ms_per_gemm": 0.008912206245561079
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124330290353,
+            "energy_end_mj": 1124330604944,
+            "elapsed_seconds": 2.007843139,
+            "board_joules": 314.591,
+            "board_watts": 156.6810643169471,
+            "gemms": 225280,
+            "board_joules_per_gemm": 0.001396444424715909,
+            "wall_ms_per_gemm": 0.008912655979225853
+          },
+          "int4": {
+            "energy_start_mj": 1124330633469,
+            "energy_end_mj": 1124330892750,
+            "elapsed_seconds": 2.017021312,
+            "board_joules": 259.281,
+            "board_watts": 128.5464850854288,
+            "gemms": 50500,
+            "board_joules_per_gemm": 0.0051342772277227725,
+            "wall_ms_per_gemm": 0.03994101607920792
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124330905629,
+            "energy_end_mj": 1124331164508,
+            "elapsed_seconds": 2.017080654,
+            "board_joules": 258.879,
+            "board_watts": 128.34340535001732,
+            "gemms": 50500,
+            "board_joules_per_gemm": 0.005126316831683169,
+            "wall_ms_per_gemm": 0.03994219116831683
+          },
+          "bf16": {
+            "energy_start_mj": 1124331178500,
+            "energy_end_mj": 1124331492411,
+            "elapsed_seconds": 2.007792026,
+            "board_joules": 313.911,
+            "board_watts": 156.3463725002362,
+            "gemms": 225280,
+            "board_joules_per_gemm": 0.0013934259588068182,
+            "wall_ms_per_gemm": 0.00891242909268466
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.0013951393821022729,
+          "board_watts": 156.54253769061424,
+          "wall_ms_per_gemm": 0.00891242909268466
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.0051342772277227725,
+          "board_watts": 128.5464850854288,
+          "wall_ms_per_gemm": 0.03994101607920792
+        },
+        "int4_over_bf16_joules_per_gemm": 3.678930193085251
+      }
+    },
+    {
+      "layers": "k_proj/v_proj",
+      "m": 512,
+      "n": 512,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 256,
+        "int4": 68
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124331550376,
+            "energy_end_mj": 1124331986021,
+            "elapsed_seconds": 2.018100562,
+            "board_joules": 435.645,
+            "board_watts": 215.86882646138423,
+            "gemms": 152064,
+            "board_joules_per_gemm": 0.0028648792613636363,
+            "wall_ms_per_gemm": 0.013271389428135522
+          },
+          "int4": {
+            "energy_start_mj": 1124332005612,
+            "energy_end_mj": 1124332379307,
+            "elapsed_seconds": 2.013502243,
+            "board_joules": 373.695,
+            "board_watts": 185.5945287864276,
+            "gemms": 34340,
+            "board_joules_per_gemm": 0.010882207338380896,
+            "wall_ms_per_gemm": 0.05863431109493303
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124332397758,
+            "energy_end_mj": 1124332771135,
+            "elapsed_seconds": 2.014163172,
+            "board_joules": 373.377,
+            "board_watts": 185.37574571440928,
+            "gemms": 34340,
+            "board_joules_per_gemm": 0.010872947000582412,
+            "wall_ms_per_gemm": 0.05865355771694817
+          },
+          "bf16": {
+            "energy_start_mj": 1124332790068,
+            "energy_end_mj": 1124333227235,
+            "elapsed_seconds": 2.016522335,
+            "board_joules": 437.167,
+            "board_watts": 216.79254051009556,
+            "gemms": 152064,
+            "board_joules_per_gemm": 0.00287488820496633,
+            "wall_ms_per_gemm": 0.013261010725747053
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124333248797,
+            "energy_end_mj": 1124333684094,
+            "elapsed_seconds": 2.019136987,
+            "board_joules": 435.297,
+            "board_watts": 215.5856699186899,
+            "gemms": 152064,
+            "board_joules_per_gemm": 0.0028625907512626263,
+            "wall_ms_per_gemm": 0.013278205143886786
+          },
+          "int4": {
+            "energy_start_mj": 1124333724817,
+            "energy_end_mj": 1124334099026,
+            "elapsed_seconds": 2.015069154,
+            "board_joules": 374.209,
+            "board_watts": 185.70528919922123,
+            "gemms": 34340,
+            "board_joules_per_gemm": 0.010897175305765871,
+            "wall_ms_per_gemm": 0.058679940419336045
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.0028648792613636363,
+          "board_watts": 215.86882646138423,
+          "wall_ms_per_gemm": 0.013271389428135522
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.010882207338380896,
+          "board_watts": 185.5945287864276,
+          "wall_ms_per_gemm": 0.05865355771694817
+        },
+        "int4_over_bf16_joules_per_gemm": 3.798487246963818
+      }
+    },
+    {
+      "layers": "k_proj/v_proj",
+      "m": 2048,
+      "n": 512,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 121,
+        "int4": 29
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124334141717,
+            "energy_end_mj": 1124334515470,
+            "elapsed_seconds": 2.004047324,
+            "board_joules": 373.753,
+            "board_watts": 186.4990888807973,
+            "gemms": 14355,
+            "board_joules_per_gemm": 0.026036433298502262,
+            "wall_ms_per_gemm": 0.1396062225008708
+          },
+          "bf16": {
+            "energy_start_mj": 1124334535413,
+            "energy_end_mj": 1124335050004,
+            "elapsed_seconds": 2.027746792,
+            "board_joules": 514.591,
+            "board_watts": 253.77478195512296,
+            "gemms": 61710,
+            "board_joules_per_gemm": 0.00833885918003565,
+            "wall_ms_per_gemm": 0.032859290098849456
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124335074220,
+            "energy_end_mj": 1124335567746,
+            "elapsed_seconds": 2.021667314,
+            "board_joules": 493.526,
+            "board_watts": 244.11830600531735,
+            "gemms": 61710,
+            "board_joules_per_gemm": 0.007997504456327987,
+            "wall_ms_per_gemm": 0.03276077319721277
+          },
+          "int4": {
+            "energy_start_mj": 1124335589496,
+            "energy_end_mj": 1124335965827,
+            "elapsed_seconds": 2.00433741,
+            "board_joules": 376.331,
+            "board_watts": 187.7583076194741,
+            "gemms": 14355,
+            "board_joules_per_gemm": 0.026216022291884362,
+            "wall_ms_per_gemm": 0.13962643051201673
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124335984299,
+            "energy_end_mj": 1124336359709,
+            "elapsed_seconds": 2.004199567,
+            "board_joules": 375.41,
+            "board_watts": 187.31168601235407,
+            "gemms": 14355,
+            "board_joules_per_gemm": 0.02615186346220829,
+            "wall_ms_per_gemm": 0.13961682807384188
+          },
+          "bf16": {
+            "energy_start_mj": 1124336380904,
+            "energy_end_mj": 1124336872921,
+            "elapsed_seconds": 2.024495381,
+            "board_joules": 492.017,
+            "board_watts": 243.03192025904653,
+            "gemms": 61710,
+            "board_joules_per_gemm": 0.007973051369308053,
+            "wall_ms_per_gemm": 0.03280660153945876
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.007997504456327987,
+          "board_watts": 244.11830600531735,
+          "wall_ms_per_gemm": 0.03280660153945876
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.02615186346220829,
+          "board_watts": 187.31168601235407,
+          "wall_ms_per_gemm": 0.13961682807384188
+        },
+        "int4_over_bf16_joules_per_gemm": 3.2780253434108513
+      }
+    },
+    {
+      "layers": "gate_proj/up_proj",
+      "m": 128,
+      "n": 8192,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 115,
+        "int4": 29
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124336951165,
+            "energy_end_mj": 1124337574847,
+            "elapsed_seconds": 2.007654994,
+            "board_joules": 623.682,
+            "board_watts": 310.65198047668144,
+            "gemms": 57500,
+            "board_joules_per_gemm": 0.01084664347826087,
+            "wall_ms_per_gemm": 0.03491573902608696
+          },
+          "int4": {
+            "energy_start_mj": 1124337597917,
+            "energy_end_mj": 1124337977087,
+            "elapsed_seconds": 2.00478358,
+            "board_joules": 379.17,
+            "board_watts": 189.13263445623394,
+            "gemms": 14500,
+            "board_joules_per_gemm": 0.026149655172413796,
+            "wall_ms_per_gemm": 0.1382609365517241
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124337995888,
+            "energy_end_mj": 1124338374170,
+            "elapsed_seconds": 2.004468251,
+            "board_joules": 378.282,
+            "board_watts": 188.71937722699303,
+            "gemms": 14500,
+            "board_joules_per_gemm": 0.02608841379310345,
+            "wall_ms_per_gemm": 0.13823918972413793
+          },
+          "bf16": {
+            "energy_start_mj": 1124338400767,
+            "energy_end_mj": 1124339024162,
+            "elapsed_seconds": 2.007610936,
+            "board_joules": 623.395,
+            "board_watts": 310.5158419001559,
+            "gemms": 57500,
+            "board_joules_per_gemm": 0.010841652173913044,
+            "wall_ms_per_gemm": 0.0349149728
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124339054784,
+            "energy_end_mj": 1124339680135,
+            "elapsed_seconds": 2.007216082,
+            "board_joules": 625.351,
+            "board_watts": 311.55140974005013,
+            "gemms": 57500,
+            "board_joules_per_gemm": 0.010875669565217391,
+            "wall_ms_per_gemm": 0.03490810577391304
+          },
+          "int4": {
+            "energy_start_mj": 1124339702637,
+            "energy_end_mj": 1124340082426,
+            "elapsed_seconds": 2.004410536,
+            "board_joules": 379.789,
+            "board_watts": 189.47665319995104,
+            "gemms": 14500,
+            "board_joules_per_gemm": 0.026192344827586207,
+            "wall_ms_per_gemm": 0.13823520937931033
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.01084664347826087,
+          "board_watts": 310.65198047668144,
+          "wall_ms_per_gemm": 0.0349149728
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.026149655172413796,
+          "board_watts": 189.13263445623394,
+          "wall_ms_per_gemm": 0.13823918972413793
+        },
+        "int4_over_bf16_joules_per_gemm": 2.4083431985975987
+      }
+    },
+    {
+      "layers": "gate_proj/up_proj",
+      "m": 512,
+      "n": 8192,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 33,
+        "int4": 9
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124340127566,
+            "energy_end_mj": 1124340549531,
+            "elapsed_seconds": 2.008330704,
+            "board_joules": 421.965,
+            "board_watts": 210.10732901686492,
+            "gemms": 4410,
+            "board_joules_per_gemm": 0.09568367346938775,
+            "wall_ms_per_gemm": 0.45540378775510204
+          },
+          "bf16": {
+            "energy_start_mj": 1124340571912,
+            "energy_end_mj": 1124341141619,
+            "elapsed_seconds": 2.005762299,
+            "board_joules": 569.707,
+            "board_watts": 284.0351522630748,
+            "gemms": 16665,
+            "board_joules_per_gemm": 0.03418583858385839,
+            "wall_ms_per_gemm": 0.12035777371737175
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124341197853,
+            "energy_end_mj": 1124341768152,
+            "elapsed_seconds": 2.005996969,
+            "board_joules": 570.299,
+            "board_watts": 284.29703973296483,
+            "gemms": 16665,
+            "board_joules_per_gemm": 0.03422136213621362,
+            "wall_ms_per_gemm": 0.12037185532553255
+          },
+          "int4": {
+            "energy_start_mj": 1124341789666,
+            "energy_end_mj": 1124342213325,
+            "elapsed_seconds": 2.007369471,
+            "board_joules": 423.659,
+            "board_watts": 211.0518298302844,
+            "gemms": 4410,
+            "board_joules_per_gemm": 0.09606780045351473,
+            "wall_ms_per_gemm": 0.45518582108843536
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124342234230,
+            "energy_end_mj": 1124342657308,
+            "elapsed_seconds": 2.006897897,
+            "board_joules": 423.078,
+            "board_watts": 210.81192054286157,
+            "gemms": 4410,
+            "board_joules_per_gemm": 0.0959360544217687,
+            "wall_ms_per_gemm": 0.4550788882086168
+          },
+          "bf16": {
+            "energy_start_mj": 1124342684362,
+            "energy_end_mj": 1124343253375,
+            "elapsed_seconds": 2.005930914,
+            "board_joules": 569.013,
+            "board_watts": 283.6653027423257,
+            "gemms": 16665,
+            "board_joules_per_gemm": 0.03414419441944195,
+            "wall_ms_per_gemm": 0.12036789162916291
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.03418583858385839,
+          "board_watts": 284.0351522630748,
+          "wall_ms_per_gemm": 0.12036789162916291
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.0959360544217687,
+          "board_watts": 210.81192054286157,
+          "wall_ms_per_gemm": 0.45518582108843536
+        },
+        "int4_over_bf16_joules_per_gemm": 2.8072465400742823
+      }
+    },
+    {
+      "layers": "gate_proj/up_proj",
+      "m": 2048,
+      "n": 8192,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 13,
+        "int4": 2
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124343309839,
+            "energy_end_mj": 1124344067340,
+            "elapsed_seconds": 2.02031392,
+            "board_joules": 757.501,
+            "board_watts": 374.9422268000806,
+            "gemms": 6695,
+            "board_joules_per_gemm": 0.11314428678117998,
+            "wall_ms_per_gemm": 0.30176458849887977
+          },
+          "int4": {
+            "energy_start_mj": 1124344122123,
+            "energy_end_mj": 1124344574380,
+            "elapsed_seconds": 2.019494681,
+            "board_joules": 452.257,
+            "board_watts": 223.9456257324998,
+            "gemms": 1212,
+            "board_joules_per_gemm": 0.3731493399339934,
+            "wall_ms_per_gemm": 1.6662497367986797
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124344596544,
+            "energy_end_mj": 1124345046503,
+            "elapsed_seconds": 2.019616693,
+            "board_joules": 449.959,
+            "board_watts": 222.79425673176488,
+            "gemms": 1212,
+            "board_joules_per_gemm": 0.371253300330033,
+            "wall_ms_per_gemm": 1.6663504067656767
+          },
+          "bf16": {
+            "energy_start_mj": 1124345073039,
+            "energy_end_mj": 1124345828723,
+            "elapsed_seconds": 2.009672653,
+            "board_joules": 755.684,
+            "board_watts": 376.02342793087706,
+            "gemms": 6695,
+            "board_joules_per_gemm": 0.11287289021657954,
+            "wall_ms_per_gemm": 0.30017515354742347
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124345866277,
+            "energy_end_mj": 1124346623087,
+            "elapsed_seconds": 2.010181753,
+            "board_joules": 756.81,
+            "board_watts": 376.48834433529953,
+            "gemms": 6695,
+            "board_joules_per_gemm": 0.11304107542942493,
+            "wall_ms_per_gemm": 0.3002511953696788
+          },
+          "int4": {
+            "energy_start_mj": 1124346684077,
+            "energy_end_mj": 1124347137612,
+            "elapsed_seconds": 2.018812131,
+            "board_joules": 453.535,
+            "board_watts": 224.65438612920642,
+            "gemms": 1212,
+            "board_joules_per_gemm": 0.37420379537953796,
+            "wall_ms_per_gemm": 1.665686576732673
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.11304107542942493,
+          "board_watts": 376.02342793087706,
+          "wall_ms_per_gemm": 0.3002511953696788
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.3731493399339934,
+          "board_watts": 223.9456257324998,
+          "wall_ms_per_gemm": 1.6662497367986797
+        },
+        "int4_over_bf16_joules_per_gemm": 3.2979954229210073
+      }
+    },
+    {
+      "layers": "down_proj",
+      "m": 128,
+      "n": 2048,
+      "k": 8192,
+      "int4_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 100,
+        "int4": 18
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124347183159,
+            "energy_end_mj": 1124347566974,
+            "elapsed_seconds": 2.010428656,
+            "board_joules": 383.815,
+            "board_watts": 190.91202209763964,
+            "gemms": 8820,
+            "board_joules_per_gemm": 0.04351643990929705,
+            "wall_ms_per_gemm": 0.2279397569160998
+          },
+          "bf16": {
+            "energy_start_mj": 1124347587325,
+            "energy_end_mj": 1124348201386,
+            "elapsed_seconds": 2.008220874,
+            "board_joules": 614.061,
+            "board_watts": 305.77363672996063,
+            "gemms": 50000,
+            "board_joules_per_gemm": 0.01228122,
+            "wall_ms_per_gemm": 0.04016441748
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124348231700,
+            "energy_end_mj": 1124348846998,
+            "elapsed_seconds": 2.00758539,
+            "board_joules": 615.298,
+            "board_watts": 306.4865898431349,
+            "gemms": 50000,
+            "board_joules_per_gemm": 0.01230596,
+            "wall_ms_per_gemm": 0.0401517078
+          },
+          "int4": {
+            "energy_start_mj": 1124348876039,
+            "energy_end_mj": 1124349260922,
+            "elapsed_seconds": 2.009995544,
+            "board_joules": 384.883,
+            "board_watts": 191.48450410694042,
+            "gemms": 8820,
+            "board_joules_per_gemm": 0.0436375283446712,
+            "wall_ms_per_gemm": 0.22789065124716554
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124349279897,
+            "energy_end_mj": 1124349663807,
+            "elapsed_seconds": 2.00996204,
+            "board_joules": 383.91,
+            "board_watts": 191.0036072124029,
+            "gemms": 8820,
+            "board_joules_per_gemm": 0.04352721088435375,
+            "wall_ms_per_gemm": 0.22788685260770977
+          },
+          "bf16": {
+            "energy_start_mj": 1124349683147,
+            "energy_end_mj": 1124350296327,
+            "elapsed_seconds": 2.007985427,
+            "board_joules": 613.18,
+            "board_watts": 305.3707421154506,
+            "gemms": 50000,
+            "board_joules_per_gemm": 0.0122636,
+            "wall_ms_per_gemm": 0.04015970854
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.01228122,
+          "board_watts": 305.77363672996063,
+          "wall_ms_per_gemm": 0.04015970854
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.04352721088435375,
+          "board_watts": 191.0036072124029,
+          "wall_ms_per_gemm": 0.22789065124716554
+        },
+        "int4_over_bf16_joules_per_gemm": 3.5460482843005505
+      }
+    },
+    {
+      "layers": "down_proj",
+      "m": 512,
+      "n": 2048,
+      "k": 8192,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 35,
+        "int4": 7
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124350379486,
+            "energy_end_mj": 1124351001890,
+            "elapsed_seconds": 2.006123136,
+            "board_joules": 622.404,
+            "board_watts": 310.25214197021256,
+            "gemms": 17500,
+            "board_joules_per_gemm": 0.03556594285714286,
+            "wall_ms_per_gemm": 0.11463560777142856
+          },
+          "int4": {
+            "energy_start_mj": 1124351025890,
+            "energy_end_mj": 1124351412296,
+            "elapsed_seconds": 2.00896225,
+            "board_joules": 386.406,
+            "board_watts": 192.34109550838994,
+            "gemms": 3675,
+            "board_joules_per_gemm": 0.10514448979591837,
+            "wall_ms_per_gemm": 0.5466563945578232
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124351431371,
+            "energy_end_mj": 1124351816791,
+            "elapsed_seconds": 2.009566986,
+            "board_joules": 385.42,
+            "board_watts": 191.79256162401947,
+            "gemms": 3675,
+            "board_joules_per_gemm": 0.10487619047619048,
+            "wall_ms_per_gemm": 0.5468209485714285
+          },
+          "bf16": {
+            "energy_start_mj": 1124351838835,
+            "energy_end_mj": 1124352461076,
+            "elapsed_seconds": 2.007591204,
+            "board_joules": 622.241,
+            "board_watts": 309.94407564658763,
+            "gemms": 17500,
+            "board_joules_per_gemm": 0.03555662857142857,
+            "wall_ms_per_gemm": 0.11471949737142857
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124352491237,
+            "energy_end_mj": 1124353114866,
+            "elapsed_seconds": 2.006920517,
+            "board_joules": 623.629,
+            "board_watts": 310.739261827976,
+            "gemms": 17500,
+            "board_joules_per_gemm": 0.03563594285714286,
+            "wall_ms_per_gemm": 0.11468117240000002
+          },
+          "int4": {
+            "energy_start_mj": 1124353142220,
+            "energy_end_mj": 1124353529328,
+            "elapsed_seconds": 2.009689728,
+            "board_joules": 387.108,
+            "board_watts": 192.6207785244748,
+            "gemms": 3675,
+            "board_joules_per_gemm": 0.10533551020408163,
+            "wall_ms_per_gemm": 0.5468543477551021
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.03556594285714286,
+          "board_watts": 310.25214197021256,
+          "wall_ms_per_gemm": 0.11468117240000002
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.10514448979591837,
+          "board_watts": 192.34109550838994,
+          "wall_ms_per_gemm": 0.5468209485714285
+        },
+        "int4_over_bf16_joules_per_gemm": 2.955878300353942
+      }
+    },
+    {
+      "layers": "down_proj",
+      "m": 2048,
+      "n": 2048,
+      "k": 8192,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 9,
+        "int4": 2
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124353595060,
+            "energy_end_mj": 1124354021913,
+            "elapsed_seconds": 2.004005053,
+            "board_joules": 426.853,
+            "board_watts": 212.99996193173268,
+            "gemms": 1090,
+            "board_joules_per_gemm": 0.391608256880734,
+            "wall_ms_per_gemm": 1.83853674587156
+          },
+          "bf16": {
+            "energy_start_mj": 1124354047121,
+            "energy_end_mj": 1124354627122,
+            "elapsed_seconds": 2.013423347,
+            "board_joules": 580.001,
+            "board_watts": 288.0670877608533,
+            "gemms": 4590,
+            "board_joules_per_gemm": 0.12636187363834422,
+            "wall_ms_per_gemm": 0.4386543239651416
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124354655686,
+            "energy_end_mj": 1124355236481,
+            "elapsed_seconds": 2.01311892,
+            "board_joules": 580.795,
+            "board_watts": 288.50506258219457,
+            "gemms": 4590,
+            "board_joules_per_gemm": 0.12653485838779954,
+            "wall_ms_per_gemm": 0.43858800000000003
+          },
+          "int4": {
+            "energy_start_mj": 1124355264172,
+            "energy_end_mj": 1124355714105,
+            "elapsed_seconds": 2.022782378,
+            "board_joules": 449.933,
+            "board_watts": 222.43272676958233,
+            "gemms": 1100,
+            "board_joules_per_gemm": 0.40903,
+            "wall_ms_per_gemm": 1.838893070909091
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124355735577,
+            "energy_end_mj": 1124356163421,
+            "elapsed_seconds": 2.004491997,
+            "board_joules": 427.844,
+            "board_watts": 213.44260822209708,
+            "gemms": 1090,
+            "board_joules_per_gemm": 0.3925174311926605,
+            "wall_ms_per_gemm": 1.8389834834862386
+          },
+          "bf16": {
+            "energy_start_mj": 1124356190289,
+            "energy_end_mj": 1124356771027,
+            "elapsed_seconds": 2.012840085,
+            "board_joules": 580.738,
+            "board_watts": 288.5167104569065,
+            "gemms": 4590,
+            "board_joules_per_gemm": 0.12652244008714597,
+            "wall_ms_per_gemm": 0.4385272516339869
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.12652244008714597,
+          "board_watts": 288.50506258219457,
+          "wall_ms_per_gemm": 0.43858800000000003
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.3925174311926605,
+          "board_watts": 213.44260822209708,
+          "wall_ms_per_gemm": 1.838893070909091
+        },
+        "int4_over_bf16_joules_per_gemm": 3.102354261602154
+      }
+    },
+    {
+      "layers": "lm_head",
+      "m": 128,
+      "n": 128256,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 10,
+        "int4": 2
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124356855470,
+            "energy_end_mj": 1124357660594,
+            "elapsed_seconds": 2.007809988,
+            "board_joules": 805.124,
+            "board_watts": 400.99611258632706,
+            "gemms": 5200,
+            "board_joules_per_gemm": 0.15483153846153846,
+            "wall_ms_per_gemm": 0.38611730538461536
+          },
+          "int4": {
+            "energy_start_mj": 1124357692551,
+            "energy_end_mj": 1124358189652,
+            "elapsed_seconds": 2.016276681,
+            "board_joules": 497.101,
+            "board_watts": 246.544040648953,
+            "gemms": 1260,
+            "board_joules_per_gemm": 0.3945246031746032,
+            "wall_ms_per_gemm": 1.600219588095238
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124358214137,
+            "energy_end_mj": 1124358710353,
+            "elapsed_seconds": 2.016743482,
+            "board_joules": 496.216,
+            "board_watts": 246.0481486261722,
+            "gemms": 1260,
+            "board_joules_per_gemm": 0.39382222222222224,
+            "wall_ms_per_gemm": 1.600590065079365
+          },
+          "bf16": {
+            "energy_start_mj": 1124358775352,
+            "energy_end_mj": 1124359579501,
+            "elapsed_seconds": 2.005568733,
+            "board_joules": 804.149,
+            "board_watts": 400.9580857381665,
+            "gemms": 5200,
+            "board_joules_per_gemm": 0.15464403846153846,
+            "wall_ms_per_gemm": 0.38568629480769234
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124359620109,
+            "energy_end_mj": 1124360423504,
+            "elapsed_seconds": 2.006898083,
+            "board_joules": 803.395,
+            "board_watts": 400.31679077546863,
+            "gemms": 5200,
+            "board_joules_per_gemm": 0.15449903846153845,
+            "wall_ms_per_gemm": 0.3859419390384615
+          },
+          "int4": {
+            "energy_start_mj": 1124360450635,
+            "energy_end_mj": 1124360949724,
+            "elapsed_seconds": 2.016250476,
+            "board_joules": 499.089,
+            "board_watts": 247.5332335643798,
+            "gemms": 1260,
+            "board_joules_per_gemm": 0.39610238095238093,
+            "wall_ms_per_gemm": 1.6001987904761905
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.15464403846153846,
+          "board_watts": 400.9580857381665,
+          "wall_ms_per_gemm": 0.3859419390384615
+        },
+        "int4": {
+          "board_joules_per_gemm": 0.3945246031746032,
+          "board_watts": 246.544040648953,
+          "wall_ms_per_gemm": 1.600219588095238
+        },
+        "int4_over_bf16_joules_per_gemm": 2.5480894079768293
+      }
+    },
+    {
+      "layers": "lm_head",
+      "m": 512,
+      "n": 128256,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 4,
+        "int4": 1
+      },
+      "pairs": [
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124361028045,
+            "energy_end_mj": 1124361531225,
+            "elapsed_seconds": 2.015937999,
+            "board_joules": 503.18,
+            "board_watts": 249.60093031115088,
+            "gemms": 321,
+            "board_joules_per_gemm": 1.567538940809969,
+            "wall_ms_per_gemm": 6.2801806822429915
+          },
+          "bf16": {
+            "energy_start_mj": 1124361556957,
+            "energy_end_mj": 1124362363413,
+            "elapsed_seconds": 2.007056539,
+            "board_joules": 806.456,
+            "board_watts": 401.8103049562372,
+            "gemms": 1744,
+            "board_joules_per_gemm": 0.46241743119266054,
+            "wall_ms_per_gemm": 1.1508351714449543
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124362401333,
+            "energy_end_mj": 1124363205121,
+            "elapsed_seconds": 2.011188848,
+            "board_joules": 803.788,
+            "board_watts": 399.6581428936006,
+            "gemms": 1744,
+            "board_joules_per_gemm": 0.4608876146788991,
+            "wall_ms_per_gemm": 1.1532046146788992
+          },
+          "int4": {
+            "energy_start_mj": 1124363270800,
+            "energy_end_mj": 1124363777487,
+            "elapsed_seconds": 2.016169252,
+            "board_joules": 506.687,
+            "board_watts": 251.3117385841375,
+            "gemms": 321,
+            "board_joules_per_gemm": 1.5784641744548287,
+            "wall_ms_per_gemm": 6.280901096573209
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124363802298,
+            "energy_end_mj": 1124364307160,
+            "elapsed_seconds": 2.016408075,
+            "board_joules": 504.862,
+            "board_watts": 250.37689853528283,
+            "gemms": 321,
+            "board_joules_per_gemm": 1.572778816199377,
+            "wall_ms_per_gemm": 6.281645093457945
+          },
+          "bf16": {
+            "energy_start_mj": 1124364341380,
+            "energy_end_mj": 1124365146949,
+            "elapsed_seconds": 2.011151307,
+            "board_joules": 805.569,
+            "board_watts": 400.55116549219434,
+            "gemms": 1744,
+            "board_joules_per_gemm": 0.46190883027522933,
+            "wall_ms_per_gemm": 1.1531830888761467
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 0.46190883027522933,
+          "board_watts": 400.55116549219434,
+          "wall_ms_per_gemm": 1.1531830888761467
+        },
+        "int4": {
+          "board_joules_per_gemm": 1.572778816199377,
+          "board_watts": 250.37689853528283,
+          "wall_ms_per_gemm": 6.280901096573209
+        },
+        "int4_over_bf16_joules_per_gemm": 3.4049550757932763
+      }
+    },
+    {
+      "layers": "lm_head",
+      "m": 2048,
+      "n": 128256,
+      "k": 2048,
+      "int4_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "gemms_per_graph": {
+        "bf16": 1,
+        "int4": 1
+      },
+      "pairs": [
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124365350368,
+            "energy_end_mj": 1124366152185,
+            "elapsed_seconds": 2.025813017,
+            "board_joules": 801.817,
+            "board_watts": 395.80010261134584,
+            "gemms": 460,
+            "board_joules_per_gemm": 1.7430804347826088,
+            "wall_ms_per_gemm": 4.403941341304348
+          },
+          "int4": {
+            "energy_start_mj": 1124366187631,
+            "energy_end_mj": 1124366722434,
+            "elapsed_seconds": 2.024636341,
+            "board_joules": 534.803,
+            "board_watts": 264.1476837938473,
+            "gemms": 81,
+            "board_joules_per_gemm": 6.602506172839506,
+            "wall_ms_per_gemm": 24.99551038271605
+          }
+        },
+        {
+          "order": [
+            "int4",
+            "bf16"
+          ],
+          "int4": {
+            "energy_start_mj": 1124366747435,
+            "energy_end_mj": 1124367254208,
+            "elapsed_seconds": 2.024486948,
+            "board_joules": 506.773,
+            "board_watts": 250.32169286181048,
+            "gemms": 81,
+            "board_joules_per_gemm": 6.256456790123457,
+            "wall_ms_per_gemm": 24.993666024691354
+          },
+          "bf16": {
+            "energy_start_mj": 1124367285648,
+            "energy_end_mj": 1124368084716,
+            "elapsed_seconds": 2.025845417,
+            "board_joules": 799.068,
+            "board_watts": 394.4368081071607,
+            "gemms": 460,
+            "board_joules_per_gemm": 1.737104347826087,
+            "wall_ms_per_gemm": 4.404011776086957
+          }
+        },
+        {
+          "order": [
+            "bf16",
+            "int4"
+          ],
+          "bf16": {
+            "energy_start_mj": 1124368124656,
+            "energy_end_mj": 1124368927907,
+            "elapsed_seconds": 2.003878555,
+            "board_joules": 803.251,
+            "board_watts": 400.8481442130109,
+            "gemms": 455,
+            "board_joules_per_gemm": 1.7653868131868131,
+            "wall_ms_per_gemm": 4.404128692307692
+          },
+          "int4": {
+            "energy_start_mj": 1124368963676,
+            "energy_end_mj": 1124369498275,
+            "elapsed_seconds": 2.026219337,
+            "board_joules": 534.599,
+            "board_watts": 263.8406367158266,
+            "gemms": 81,
+            "board_joules_per_gemm": 6.599987654320988,
+            "wall_ms_per_gemm": 25.01505354320988
+          }
+        }
+      ],
+      "median": {
+        "bf16": {
+          "board_joules_per_gemm": 1.7430804347826088,
+          "board_watts": 395.80010261134584,
+          "wall_ms_per_gemm": 4.404011776086957
+        },
+        "int4": {
+          "board_joules_per_gemm": 6.599987654320988,
+          "board_watts": 263.8406367158266,
+          "wall_ms_per_gemm": 24.99551038271605
+        },
+        "int4_over_bf16_joules_per_gemm": 3.7385504440281427
+      }
+    }
+  ],
+  "idle_before": {
+    "energy_start_mj": 1124320988886,
+    "energy_end_mj": 1124321177562,
+    "elapsed_seconds": 2.005023897,
+    "board_joules": 188.676,
+    "board_watts": 94.10162157284252
+  },
+  "idle_after": {
+    "energy_start_mj": 1124369531402,
+    "energy_end_mj": 1124369729473,
+    "elapsed_seconds": 2.004191494,
+    "board_joules": 198.071,
+    "board_watts": 98.82838071759623
+  }
+}

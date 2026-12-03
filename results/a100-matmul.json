@@ -1,0 +1,2665 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-03T11:04:39.312898+00:00",
+  "environment": {
+    "platform": "Linux-6.8.0-1058-nvidia-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "torch": "2.8.0+cu126",
+    "triton": "3.4.0",
+    "cuda": "12.6",
+    "driver": "595.71.05",
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "device": "cuda:0",
+    "compute_capability": [
+      8,
+      0
+    ],
+    "total_memory_bytes": 85094825984
+  },
+  "parameters": {
+    "seed": 0,
+    "rep_ms": 20,
+    "smoke": false,
+    "verify_only": false,
+    "weight_source": "synthetic_fp16",
+    "timing": "cuda_graph",
+    "allow_bf16_reduced_precision_reduction": false,
+    "atol": 0.01,
+    "rtol": 0.01,
+    "minimum_improvement": 0.05,
+    "default_config": {
+      "block_m": 32,
+      "block_n": 64,
+      "block_k": 32,
+      "num_warps": 4,
+      "num_stages": 3
+    }
+  },
+  "cases": [
+    {
+      "layers": "q_proj/o_proj",
+      "m": 128,
+      "n": 2048,
+      "k": 2048,
+      "matmul_flops": 1073741824,
+      "bf16_weight_bytes": 8388608,
+      "int4_weight_bytes": 2162688,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.09311319986979166,
+            "median_ms": 0.09314918063935779,
+            "p80_ms": 0.09317717234293621
+          },
+          "confirmation": {
+            "p20_ms": 0.09313335807955994,
+            "median_ms": 0.09314530722948969,
+            "p80_ms": 0.09317535088986767
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.12484724202733131,
+            "median_ms": 0.1249097593271049,
+            "p80_ms": 0.1250017008204369
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.05809946453760541,
+            "median_ms": 0.05812510535830543,
+            "p80_ms": 0.058133376590789314
+          },
+          "confirmation": {
+            "p20_ms": 0.058148584456097815,
+            "median_ms": 0.05816201832768293,
+            "p80_ms": 0.05817634389979606
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.08202436270834017,
+            "median_ms": 0.08203038448045233,
+            "p80_ms": 0.08204136055056789
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.08846927009890432,
+            "median_ms": 0.08853869160194568,
+            "p80_ms": 0.08865965770499054
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.09894118453517105,
+            "median_ms": 0.09895054499308267,
+            "p80_ms": 0.09896126178779989
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.07193788699249723,
+            "median_ms": 0.07194937165103742,
+            "p80_ms": 0.07201731382910885
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.1162868831468665,
+            "median_ms": 0.11631492946458899,
+            "p80_ms": 0.11633757123295564
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.11668937092735654,
+            "median_ms": 0.11670647348676409,
+            "p80_ms": 0.11674513816833496
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.013141157214607846,
+        "median_ms": 0.013141797598090602,
+        "p80_ms": 0.013153344113886422
+      },
+      "selected_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.058148584456097815,
+        "median_ms": 0.05816201832768293,
+        "p80_ms": 0.05817634389979606
+      },
+      "speedup_vs_bf16": 0.2259515397840931
+    },
+    {
+      "layers": "q_proj/o_proj",
+      "m": 512,
+      "n": 2048,
+      "k": 2048,
+      "matmul_flops": 4294967296,
+      "bf16_weight_bytes": 8388608,
+      "int4_weight_bytes": 2162688,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.2014318427261041,
+            "median_ms": 0.2014912683136609,
+            "p80_ms": 0.2015222860842335
+          },
+          "confirmation": {
+            "p20_ms": 0.20137228284563338,
+            "median_ms": 0.20148196512339067,
+            "p80_ms": 0.20155624856754223
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.41635991360278846,
+            "median_ms": 0.4173113234499668,
+            "p80_ms": 0.4180104275967212
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.15943976921763847,
+            "median_ms": 0.1594643243929235,
+            "p80_ms": 0.15950439577180195
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.20168662023062656,
+            "median_ms": 0.2019662182740491,
+            "p80_ms": 0.20230956029410313
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.1861413792201451,
+            "median_ms": 0.18621501014346167,
+            "p80_ms": 0.18636842273530507
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.22092469461848227,
+            "median_ms": 0.22106193156724566,
+            "p80_ms": 0.2210734035191911
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.1379436600376183,
+            "median_ms": 0.13797554499666456,
+            "p80_ms": 0.13803948415836817
+          },
+          "confirmation": {
+            "p20_ms": 0.13793626436045472,
+            "median_ms": 0.13797250935729122,
+            "p80_ms": 0.13804646612892688
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.1931067560233322,
+            "median_ms": 0.19311529982323739,
+            "p80_ms": 0.1931649825152229
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.2311331401151769,
+            "median_ms": 0.23116198147044462,
+            "p80_ms": 0.2311686841179343
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.03298796146146713,
+        "median_ms": 0.032990678664176695,
+        "p80_ms": 0.03300212967780329
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.13793626436045472,
+        "median_ms": 0.13797250935729122,
+        "p80_ms": 0.13804646612892688
+      },
+      "speedup_vs_bf16": 0.23911052149341291
+    },
+    {
+      "layers": "q_proj/o_proj",
+      "m": 2048,
+      "n": 2048,
+      "k": 2048,
+      "matmul_flops": 17179869184,
+      "bf16_weight_bytes": 8388608,
+      "int4_weight_bytes": 2162688,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.7333563345449943,
+            "median_ms": 0.7341428332858615,
+            "p80_ms": 0.7350103872793692
+          },
+          "confirmation": {
+            "p20_ms": 0.7335158736617478,
+            "median_ms": 0.7342732040970413,
+            "p80_ms": 0.7350032382541234
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.4228096280779157,
+            "median_ms": 1.4234468596322196,
+            "p80_ms": 1.424686186654227
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5612498365129743,
+            "median_ms": 0.5613618305751256,
+            "p80_ms": 0.5614272199358259
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.6948308399745396,
+            "median_ms": 0.6949508530752999,
+            "p80_ms": 0.6950685501098633
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.6837018637821592,
+            "median_ms": 0.6838918554371801,
+            "p80_ms": 0.6840308879983836
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.7315661960177952,
+            "median_ms": 0.7317659236766674,
+            "p80_ms": 0.7320239314326533
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.45444792814032975,
+            "median_ms": 0.45452055820198944,
+            "p80_ms": 0.4547661359920058
+          },
+          "confirmation": {
+            "p20_ms": 0.4543647322543831,
+            "median_ms": 0.45452242119367736,
+            "p80_ms": 0.45470317574434505
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5746574962840361,
+            "median_ms": 0.5747190363266889,
+            "p80_ms": 0.5748035991893095
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5775774002075196,
+            "median_ms": 0.5776677412145279,
+            "p80_ms": 0.5778612473431755
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.11953865238493937,
+        "median_ms": 0.11954777957471602,
+        "p80_ms": 0.11955451029210003
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.4543647322543831,
+        "median_ms": 0.45452242119367736,
+        "p80_ms": 0.45470317574434505
+      },
+      "speedup_vs_bf16": 0.2630184430962874
+    },
+    {
+      "layers": "k_proj/v_proj",
+      "m": 128,
+      "n": 512,
+      "k": 2048,
+      "matmul_flops": 268435456,
+      "bf16_weight_bytes": 2097152,
+      "int4_weight_bytes": 540672,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.06446133295694988,
+            "median_ms": 0.06446672121683757,
+            "p80_ms": 0.0644801254272461
+          },
+          "confirmation": {
+            "p20_ms": 0.06446602224904956,
+            "median_ms": 0.06447759200896706,
+            "p80_ms": 0.0644953252479783
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.06188944978074144,
+            "median_ms": 0.06189975799463047,
+            "p80_ms": 0.061913724905385756
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.03985224572297569,
+            "median_ms": 0.039861384953293846,
+            "p80_ms": 0.039874856717118594
+          },
+          "confirmation": {
+            "p20_ms": 0.039876698213465074,
+            "median_ms": 0.039898313634535845,
+            "p80_ms": 0.03990158978630515
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.05856807755260933,
+            "median_ms": 0.058577656745910645,
+            "p80_ms": 0.058593465060722535
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.06609753943954312,
+            "median_ms": 0.06610386363475396,
+            "p80_ms": 0.06612473575735256
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.09829515428399321,
+            "median_ms": 0.09832241307550937,
+            "p80_ms": 0.09835253001457483
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.07115740514063572,
+            "median_ms": 0.07117403819884136,
+            "p80_ms": 0.07119458516438801
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.11446943004228916,
+            "median_ms": 0.11447579121729087,
+            "p80_ms": 0.11448878014993948
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.11577623130301752,
+            "median_ms": 0.11581330045440494,
+            "p80_ms": 0.11586355401214057
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.008876480967651248,
+        "median_ms": 0.008877357080185517,
+        "p80_ms": 0.00888555196722931
+      },
+      "selected_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.039876698213465074,
+        "median_ms": 0.039898313634535845,
+        "p80_ms": 0.03990158978630515
+      },
+      "speedup_vs_bf16": 0.22249955628453696
+    },
+    {
+      "layers": "k_proj/v_proj",
+      "m": 512,
+      "n": 512,
+      "k": 2048,
+      "matmul_flops": 1073741824,
+      "bf16_weight_bytes": 2097152,
+      "int4_weight_bytes": 540672,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.09305517650785901,
+            "median_ms": 0.09308007558186848,
+            "p80_ms": 0.09311302185058595
+          },
+          "confirmation": {
+            "p20_ms": 0.09300294058663505,
+            "median_ms": 0.09303847721644809,
+            "p80_ms": 0.09305341266450427
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.12802392298879187,
+            "median_ms": 0.12804966970206866,
+            "p80_ms": 0.12815268273447072
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.0582998125480883,
+            "median_ms": 0.058344676277854224,
+            "p80_ms": 0.058387647686582625
+          },
+          "confirmation": {
+            "p20_ms": 0.05830399846456137,
+            "median_ms": 0.058326410960002115,
+            "p80_ms": 0.0583554693015225
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.08225418187804141,
+            "median_ms": 0.08227186687922074,
+            "p80_ms": 0.0822773674787101
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.0880429357691196,
+            "median_ms": 0.08811465720959308,
+            "p80_ms": 0.0881799740641641
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.0988081440781102,
+            "median_ms": 0.09881955445414842,
+            "p80_ms": 0.0988275084832702
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.07189473470052082,
+            "median_ms": 0.07190322875976562,
+            "p80_ms": 0.0719178687201606
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.11627467228816106,
+            "median_ms": 0.11632842566134662,
+            "p80_ms": 0.11637297861674833
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.11657641728719075,
+            "median_ms": 0.11658171812693277,
+            "p80_ms": 0.11662495476858956
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.01317163888277582,
+        "median_ms": 0.01322762798255598,
+        "p80_ms": 0.013230722812419765
+      },
+      "selected_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.05830399846456137,
+        "median_ms": 0.058326410960002115,
+        "p80_ms": 0.0583554693015225
+      },
+      "speedup_vs_bf16": 0.22678624939955502
+    },
+    {
+      "layers": "k_proj/v_proj",
+      "m": 2048,
+      "n": 512,
+      "k": 2048,
+      "matmul_flops": 4294967296,
+      "bf16_weight_bytes": 2097152,
+      "int4_weight_bytes": 540672,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.2052030046780904,
+            "median_ms": 0.20535167058308917,
+            "p80_ms": 0.20551972786585487
+          },
+          "confirmation": {
+            "p20_ms": 0.20518146753311156,
+            "median_ms": 0.20521549383799237,
+            "p80_ms": 0.2052821397781372
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.3857469446518842,
+            "median_ms": 0.3864244573256549,
+            "p80_ms": 0.38694073546166513
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.16005921402597814,
+            "median_ms": 0.16009456355397295,
+            "p80_ms": 0.16013794255450486
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.20061342643968988,
+            "median_ms": 0.20074085274127998,
+            "p80_ms": 0.20103737802216504
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.18811154320126486,
+            "median_ms": 0.18815573737734842,
+            "p80_ms": 0.1882124219621931
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.22039277580346955,
+            "median_ms": 0.22045285514231477,
+            "p80_ms": 0.22047547758295294
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.13922542027064733,
+            "median_ms": 0.13929337092808314,
+            "p80_ms": 0.13943880898611885
+          },
+          "confirmation": {
+            "p20_ms": 0.13925179285360567,
+            "median_ms": 0.1393258453260922,
+            "p80_ms": 0.13943112961789395
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.19306565827014402,
+            "median_ms": 0.19310337889428233,
+            "p80_ms": 0.19311611325133082
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.23106220918543197,
+            "median_ms": 0.231064650591682,
+            "p80_ms": 0.23107907014734605
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.03298089627866392,
+        "median_ms": 0.03298888912907354,
+        "p80_ms": 0.03302700961077655
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.13925179285360567,
+        "median_ms": 0.1393258453260922,
+        "p80_ms": 0.13943112961789395
+      },
+      "speedup_vs_bf16": 0.23677508686104165
+    },
+    {
+      "layers": "gate_proj/up_proj",
+      "m": 128,
+      "n": 8192,
+      "k": 2048,
+      "matmul_flops": 4294967296,
+      "bf16_weight_bytes": 33554432,
+      "int4_weight_bytes": 8650752,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.20063340712566766,
+            "median_ms": 0.20074236149690589,
+            "p80_ms": 0.20085237074871454
+          },
+          "confirmation": {
+            "p20_ms": 0.20066468375069757,
+            "median_ms": 0.20075314385550364,
+            "p80_ms": 0.2008578631342674
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.41517002836186834,
+            "median_ms": 0.41537260501942735,
+            "p80_ms": 0.41579153182658746
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.15937102713235995,
+            "median_ms": 0.15942191302291747,
+            "p80_ms": 0.15950870979123
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.20200099945068362,
+            "median_ms": 0.2029751737912496,
+            "p80_ms": 0.20369799534479777
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.18569044077171468,
+            "median_ms": 0.18579411056806455,
+            "p80_ms": 0.1859387235821418
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.22097941623644882,
+            "median_ms": 0.22104161508967368,
+            "p80_ms": 0.2211021680510446
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.13790806246475434,
+            "median_ms": 0.13794287157730317,
+            "p80_ms": 0.13797507218911614
+          },
+          "confirmation": {
+            "p20_ms": 0.1378609536399304,
+            "median_ms": 0.13790523502188667,
+            "p80_ms": 0.1379964425530232
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.19306290944417318,
+            "median_ms": 0.19307419833014994,
+            "p80_ms": 0.19308543485753676
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.23108962563907398,
+            "median_ms": 0.2310981638291303,
+            "p80_ms": 0.23112236471737133
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.03401950430054175,
+        "median_ms": 0.034026098795263485,
+        "p80_ms": 0.03403513875750988
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.1378609536399304,
+        "median_ms": 0.13790523502188667,
+        "p80_ms": 0.1379964425530232
+      },
+      "speedup_vs_bf16": 0.2467353671516768
+    },
+    {
+      "layers": "gate_proj/up_proj",
+      "m": 512,
+      "n": 8192,
+      "k": 2048,
+      "matmul_flops": 17179869184,
+      "bf16_weight_bytes": 33554432,
+      "int4_weight_bytes": 8650752,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.7319037402117693,
+            "median_ms": 0.7321025000678169,
+            "p80_ms": 0.733096045034903
+          },
+          "confirmation": {
+            "p20_ms": 0.7320279580575448,
+            "median_ms": 0.7322257713035301,
+            "p80_ms": 0.7326435512966579
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.4138377053397042,
+            "median_ms": 1.4151462827410017,
+            "p80_ms": 1.4169092450823102
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5604747118268694,
+            "median_ms": 0.5605572564261301,
+            "p80_ms": 0.5606517137799943
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.6944265229361397,
+            "median_ms": 0.6946188381740026,
+            "p80_ms": 0.6948413576398577
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.6832141218514278,
+            "median_ms": 0.6832998538839405,
+            "p80_ms": 0.6835899484568628
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.7318442733199508,
+            "median_ms": 0.7319573296440972,
+            "p80_ms": 0.7321050008138021
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.45404426219851474,
+            "median_ms": 0.45416891852090524,
+            "p80_ms": 0.4543116015057231
+          },
+          "confirmation": {
+            "p20_ms": 0.45404340167378265,
+            "median_ms": 0.4541183072467183,
+            "p80_ms": 0.45418848436932235
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5745515374576344,
+            "median_ms": 0.5746884626500747,
+            "p80_ms": 0.5747166128719554
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5773483276367187,
+            "median_ms": 0.5774310616885914,
+            "p80_ms": 0.5775167913997874
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.12002646089331503,
+        "median_ms": 0.12004809584354331,
+        "p80_ms": 0.12007295339385425
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.45404340167378265,
+        "median_ms": 0.4541183072467183,
+        "p80_ms": 0.45418848436932235
+      },
+      "speedup_vs_bf16": 0.26435423088618687
+    },
+    {
+      "layers": "gate_proj/up_proj",
+      "m": 2048,
+      "n": 8192,
+      "k": 2048,
+      "matmul_flops": 68719476736,
+      "bf16_weight_bytes": 33554432,
+      "int4_weight_bytes": 8650752,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.879129600524902,
+            "median_ms": 2.8819974263509116,
+            "p80_ms": 2.8831275304158526
+          },
+          "confirmation": {
+            "p20_ms": 2.883293851216634,
+            "median_ms": 2.884359995524089,
+            "p80_ms": 2.8861524581909177
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 5.517089970906575,
+            "median_ms": 5.518095970153809,
+            "p80_ms": 5.520772425333658
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.18929074605306,
+            "median_ms": 2.189806196424696,
+            "p80_ms": 2.1901510450575086
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.7325101579938615,
+            "median_ms": 2.7337051119123186,
+            "p80_ms": 2.7346350533621653
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.68201048714774,
+            "median_ms": 2.6824022020612444,
+            "p80_ms": 2.6837539672851562
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.718322317940848,
+            "median_ms": 2.718820571899414,
+            "p80_ms": 2.719613211495536
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.662503465016683,
+            "median_ms": 1.6629493236541748,
+            "p80_ms": 1.6631151517232259
+          },
+          "confirmation": {
+            "p20_ms": 1.6625199953715009,
+            "median_ms": 1.6629892985026042,
+            "p80_ms": 1.6632101376851398
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.9075218963623046,
+            "median_ms": 1.90765438079834,
+            "p80_ms": 1.9081088638305663
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.2149212731255425,
+            "median_ms": 2.2157351175944013,
+            "p80_ms": 2.2163349151611325
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.3004176741379958,
+        "median_ms": 0.30047039618858923,
+        "p80_ms": 0.30051446181077224
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 1.6625199953715009,
+        "median_ms": 1.6629892985026042,
+        "p80_ms": 1.6632101376851398
+      },
+      "speedup_vs_bf16": 0.18068089581763397
+    },
+    {
+      "layers": "down_proj",
+      "m": 128,
+      "n": 2048,
+      "k": 8192,
+      "matmul_flops": 4294967296,
+      "bf16_weight_bytes": 33554432,
+      "int4_weight_bytes": 8650752,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.3787687374995305,
+            "median_ms": 0.37894615760216344,
+            "p80_ms": 0.379000003521259
+          },
+          "confirmation": {
+            "p20_ms": 0.37883286842933067,
+            "median_ms": 0.3789489269256592,
+            "p80_ms": 0.37902595813457785
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5278505376867346,
+            "median_ms": 0.5280583871377481,
+            "p80_ms": 0.5283217146589949
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.2263548971592695,
+            "median_ms": 0.22643292087248001,
+            "p80_ms": 0.2265861905854324
+          },
+          "confirmation": {
+            "p20_ms": 0.22644812046796425,
+            "median_ms": 0.22651623035299367,
+            "p80_ms": 0.2266303226865571
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.328745485941569,
+            "median_ms": 0.32879174550374346,
+            "p80_ms": 0.32888479868570963
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.3651009150913784,
+            "median_ms": 0.36589343207223074,
+            "p80_ms": 0.3664756638663156
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.3993473208680445,
+            "median_ms": 0.3994634978625239,
+            "p80_ms": 0.3994949340820313
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.28486271180968353,
+            "median_ms": 0.28492660798888275,
+            "p80_ms": 0.28496314891870467
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.476698991728992,
+            "median_ms": 0.47679766213021624,
+            "p80_ms": 0.4769525109267816
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.4680452528454009,
+            "median_ms": 0.4680967785063244,
+            "p80_ms": 0.46824852171398346
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.0399402150961711,
+        "median_ms": 0.039953611611798244,
+        "p80_ms": 0.039960634995341554
+      },
+      "selected_config": {
+        "block_m": 32,
+        "block_n": 32,
+        "block_k": 32,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.22644812046796425,
+        "median_ms": 0.22651623035299367,
+        "p80_ms": 0.2266303226865571
+      },
+      "speedup_vs_bf16": 0.1763829971456622
+    },
+    {
+      "layers": "down_proj",
+      "m": 512,
+      "n": 2048,
+      "k": 8192,
+      "matmul_flops": 17179869184,
+      "bf16_weight_bytes": 33554432,
+      "int4_weight_bytes": 8650752,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.841210705301036,
+            "median_ms": 0.8417217420495076,
+            "p80_ms": 0.8422711579695992
+          },
+          "confirmation": {
+            "p20_ms": 0.8412967018459154,
+            "median_ms": 0.8415213875148607,
+            "p80_ms": 0.8417727760646654
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.829766426086426,
+            "median_ms": 1.8464431762695312,
+            "p80_ms": 1.8598233413696288
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.6553454844156901,
+            "median_ms": 0.6554773330688477,
+            "p80_ms": 0.6557685089111328
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.8118735790252686,
+            "median_ms": 0.8120846748352051,
+            "p80_ms": 0.8125768343607586
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.7540253419142503,
+            "median_ms": 0.7546375348017766,
+            "p80_ms": 0.7551407007070687
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.8874568419022993,
+            "median_ms": 0.8878051150928844,
+            "p80_ms": 0.888248703696511
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.5452383783128527,
+            "median_ms": 0.5455439885457356,
+            "p80_ms": 0.5456963645087348
+          },
+          "confirmation": {
+            "p20_ms": 0.5451902283562554,
+            "median_ms": 0.5453391075134277,
+            "p80_ms": 0.5454661263359917
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.7634658226600061,
+            "median_ms": 0.7635156924907978,
+            "p80_ms": 0.7637114891639122
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 0.9284428369431268,
+            "median_ms": 0.9285538991292318,
+            "p80_ms": 0.9286192757742746
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.11439759198357077,
+        "median_ms": 0.11442635480095359,
+        "p80_ms": 0.11444028517779181
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 0.5451902283562554,
+        "median_ms": 0.5453391075134277,
+        "p80_ms": 0.5454661263359917
+      },
+      "speedup_vs_bf16": 0.20982605726316098
+    },
+    {
+      "layers": "down_proj",
+      "m": 2048,
+      "n": 2048,
+      "k": 8192,
+      "matmul_flops": 68719476736,
+      "bf16_weight_bytes": 33554432,
+      "int4_weight_bytes": 8650752,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 3.0388107299804688,
+            "median_ms": 3.0408560434977217,
+            "p80_ms": 3.055784606933594
+          },
+          "confirmation": {
+            "p20_ms": 3.0378294626871747,
+            "median_ms": 3.04037602742513,
+            "p80_ms": 3.0584256490071615
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 6.12452252705892,
+            "median_ms": 6.13211186726888,
+            "p80_ms": 6.148571523030599
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.3472471237182617,
+            "median_ms": 2.348736047744751,
+            "p80_ms": 2.3492400646209717
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.8587785720825196,
+            "median_ms": 2.860653241475423,
+            "p80_ms": 2.8619061152140297
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.8096530369349884,
+            "median_ms": 2.8100320271083286,
+            "p80_ms": 2.8117577689034596
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.9842955271402993,
+            "median_ms": 2.9856185913085938,
+            "p80_ms": 2.9879199981689455
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.8282675170898437,
+            "median_ms": 1.8288095474243165,
+            "p80_ms": 1.8295091629028322
+          },
+          "confirmation": {
+            "p20_ms": 1.8288396072387694,
+            "median_ms": 1.8293632507324218,
+            "p80_ms": 1.8309593963623048
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.2815391540527346,
+            "median_ms": 2.2818580865859985,
+            "p80_ms": 2.2820239543914798
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.3846272468566894,
+            "median_ms": 2.3853919506073,
+            "p80_ms": 2.38600869178772
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.4374250539143881,
+        "median_ms": 0.4374591827392578,
+        "p80_ms": 0.43754510667588975
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 1.8288396072387694,
+        "median_ms": 1.8293632507324218,
+        "p80_ms": 1.8309593963623048
+      },
+      "speedup_vs_bf16": 0.2391319397960533
+    },
+    {
+      "layers": "lm_head",
+      "m": 128,
+      "n": 128256,
+      "k": 2048,
+      "matmul_flops": 67243081728,
+      "bf16_weight_bytes": 525336576,
+      "int4_weight_bytes": 135438336,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.821560723440988,
+            "median_ms": 2.822950908115932,
+            "p80_ms": 2.823755046299526
+          },
+          "confirmation": {
+            "p20_ms": 2.822122137887137,
+            "median_ms": 2.823469706944057,
+            "p80_ms": 2.824176570347377
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 5.338939666748047,
+            "median_ms": 5.339621225992838,
+            "p80_ms": 5.341713078816731
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.2273871898651123,
+            "median_ms": 2.2276999950408936,
+            "p80_ms": 2.228807306289673
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.639150674002511,
+            "median_ms": 2.639551980154855,
+            "p80_ms": 2.6403045109340124
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.699143218994141,
+            "median_ms": 2.6997142519269675,
+            "p80_ms": 2.7001764025006976
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.765881565638951,
+            "median_ms": 2.767721039908273,
+            "p80_ms": 2.769306564331055
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.5950213114420573,
+            "median_ms": 1.5952626864115396,
+            "p80_ms": 1.5957695643107097
+          },
+          "confirmation": {
+            "p20_ms": 1.5951914151509605,
+            "median_ms": 1.5953799883524575,
+            "p80_ms": 1.596299203236898
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 1.8333229064941408,
+            "median_ms": 1.8339103698730468,
+            "p80_ms": 1.835265350341797
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 2.271887111663818,
+            "median_ms": 2.2723441123962402,
+            "p80_ms": 2.2730127811431884
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 0.3892968121696921,
+        "median_ms": 0.3896498773612228,
+        "p80_ms": 0.389860886218501
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 1.5951914151509605,
+        "median_ms": 1.5953799883524575,
+        "p80_ms": 1.596299203236898
+      },
+      "speedup_vs_bf16": 0.24423640775613129
+    },
+    {
+      "layers": "lm_head",
+      "m": 512,
+      "n": 128256,
+      "k": 2048,
+      "matmul_flops": 268972326912,
+      "bf16_weight_bytes": 525336576,
+      "int4_weight_bytes": 135438336,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 11.157983779907227,
+            "median_ms": 11.161952018737793,
+            "p80_ms": 11.16481285095215
+          },
+          "confirmation": {
+            "p20_ms": 11.154336166381837,
+            "median_ms": 11.158783912658691,
+            "p80_ms": 11.163743782043458
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 21.199526977539062,
+            "median_ms": 21.200847625732422,
+            "p80_ms": 21.20318031311035
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 8.838937950134277,
+            "median_ms": 8.839824199676514,
+            "p80_ms": 8.841282844543457
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 10.450739479064941,
+            "median_ms": 10.45363187789917,
+            "p80_ms": 10.457330894470214
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 10.660351753234863,
+            "median_ms": 10.662799835205078,
+            "p80_ms": 10.66545238494873
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 10.837906837463379,
+            "median_ms": 10.840432167053223,
+            "p80_ms": 10.844755172729492
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 6.267078399658203,
+            "median_ms": 6.2679039637247715,
+            "p80_ms": 6.269064585367838
+          },
+          "confirmation": {
+            "p20_ms": 6.2654977162679035,
+            "median_ms": 6.266794840494791,
+            "p80_ms": 6.268701680501302
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 6.942460823059082,
+            "median_ms": 6.947335958480835,
+            "p80_ms": 6.95208330154419
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 8.9391263961792,
+            "median_ms": 8.939519882202148,
+            "p80_ms": 8.940940475463867
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 1.1218951505773207,
+        "median_ms": 1.1219924477969898,
+        "p80_ms": 1.1222310010124656
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 6.2654977162679035,
+        "median_ms": 6.266794840494791,
+        "p80_ms": 6.268701680501302
+      },
+      "speedup_vs_bf16": 0.17903768614649648
+    },
+    {
+      "layers": "lm_head",
+      "m": 2048,
+      "n": 128256,
+      "k": 2048,
+      "matmul_flops": 1075889307648,
+      "bf16_weight_bytes": 525336576,
+      "int4_weight_bytes": 135438336,
+      "status": "ok",
+      "candidates": [
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 44.43910446166992,
+            "median_ms": 44.44126510620117,
+            "p80_ms": 44.447129821777345
+          },
+          "confirmation": {
+            "p20_ms": 44.42902450561523,
+            "median_ms": 44.43099021911621,
+            "p80_ms": 44.4343994140625
+          }
+        },
+        {
+          "config": {
+            "block_m": 16,
+            "block_n": 64,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 84.72166290283204,
+            "median_ms": 84.72553634643555,
+            "p80_ms": 84.7298812866211
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 32,
+            "block_k": 32,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 35.224446868896486,
+            "median_ms": 35.225711822509766,
+            "p80_ms": 35.227857971191405
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 41.68044738769531,
+            "median_ms": 41.68382453918457,
+            "p80_ms": 41.687616729736334
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 42.492697906494136,
+            "median_ms": 42.49598503112793,
+            "p80_ms": 42.499291229248044
+          }
+        },
+        {
+          "config": {
+            "block_m": 32,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 43.16491546630859,
+            "median_ms": 43.173553466796875,
+            "p80_ms": 43.17564849853515
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 24.94644432067871,
+            "median_ms": 24.950800895690918,
+            "p80_ms": 24.956262588500977
+          },
+          "confirmation": {
+            "p20_ms": 24.941861724853517,
+            "median_ms": 24.94655990600586,
+            "p80_ms": 24.949292373657226
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 4,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 27.458016204833985,
+            "median_ms": 27.488143920898438,
+            "p80_ms": 27.5157958984375
+          }
+        },
+        {
+          "config": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "num_warps": 8,
+            "num_stages": 3
+          },
+          "status": "verified",
+          "timings": {
+            "p20_ms": 35.533319091796876,
+            "median_ms": 35.53532791137695,
+            "p80_ms": 35.53931579589844
+          }
+        }
+      ],
+      "bf16_timings": {
+        "p20_ms": 4.384488010406494,
+        "median_ms": 4.385183811187744,
+        "p80_ms": 4.385472106933594
+      },
+      "selected_config": {
+        "block_m": 64,
+        "block_n": 64,
+        "block_k": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "selected_timings": {
+        "p20_ms": 24.941861724853517,
+        "median_ms": 24.94655990600586,
+        "p80_ms": 24.949292373657226
+      },
+      "speedup_vs_bf16": 0.1757831070781032
+    }
+  ]
+}
