@@ -9,6 +9,7 @@ import statistics
 from collections import defaultdict
 from contextlib import contextmanager
 from pathlib import Path
+from uuid import UUID
 
 import torch
 from torch import nn
@@ -31,11 +32,17 @@ def a100_environment(device: str | torch.device) -> dict:
             raise RuntimeError("Final model measurements require an NVIDIA A100")
         if not torch.cuda.is_bf16_supported(including_emulation=False):
             raise RuntimeError("Native BF16 support is required")
+    value = getattr(gpu, "uuid", None)
+    try:
+        identifier = UUID(bytes=value) if isinstance(value, bytes) and len(value) == 16 else UUID(str(value).removeprefix("GPU-"))
+        cuda_uuid = f"GPU-{identifier}"
+    except (ValueError, TypeError):
+        cuda_uuid = None
     return {
         "device": str(device), "gpu": gpu.name,
         "compute_capability": [gpu.major, gpu.minor],
         "total_memory_bytes": gpu.total_memory,
-        "cuda_uuid": str(getattr(gpu, "uuid", "")) or None,
+        "cuda_uuid": cuda_uuid,
         "torch": str(torch.__version__), "cuda_build": torch.version.cuda,
         "native_bf16": True,
     }

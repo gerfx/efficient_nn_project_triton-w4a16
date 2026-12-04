@@ -30,10 +30,10 @@ A100 reports cover [latency and tuned configs](results/a100-matmul.json) and [GP
 
 ## Experiment protocols
 
-The experiment package is being developed separately from the kernels. The
-current command prepares a run directory; it does not load a model, evaluate
-perplexity, or execute GPU benchmarks. Preparation requires Python 3.12 and Git,
-but no Python packages outside the standard library.
+The experiment package provides run preparation, isolated stage execution and
+validated result export. Preparation requires Python 3.12 and Git, but no Python
+packages outside the standard library. GPU stages require the dependencies and
+A100 environment described below.
 
 From the repository root:
 
@@ -289,3 +289,100 @@ CPU tests cover plan completeness, padding, error metrics, graph sampling API
 calls, report compatibility, failure retention and overwrite protection. Stored
 A100 cases are checked as data; they are not rerun by these tests. Actual matrix
 timings and CUDA Graph compatibility require the A100 smoke run.
+
+
+## Unified A100 run
+
+Install the GPU stack above and the direct model/data/plotting dependencies:
+
+```bash
+python -m pip install -r requirements-experiments.txt
+python -B -m experiments.run check --config configs/smoke.json --gpu
+python -B -m experiments.run prepare --config configs/smoke.json --run-id a100-smoke-01
+python -B -m experiments.run execute --run-dir results/a100-smoke-01
+```
+
+The default stage order is data, matrices, BF16, then INT4. Every stage runs in a
+new Python process; model variants are never held in the same process. The fused
+INT4 model integration is currently unavailable. That stage records `unavailable`
+and does not substitute the reference implementation. The independent stages
+can be selected explicitly:
+
+```bash
+python -B -m experiments.run execute --run-dir results/a100-smoke-01 --resume --stages data matrices bf16
+```
+
+For a full run, prepare configs/full.json with a new run ID after the A100 smoke check.
+Use a new run directory for a fresh invocation. If execution state already
+exists, pass `--resume`. The runner validates saved metadata and the current
+source/configuration/environment before execution and again in each worker.
+Completed stages are skipped. A new attempt directory retains failed/partial
+attempts. A model attempt can reuse its validated completed speed report and
+continue the PPL checkpoint without repeating speed or matrix measurements.
+
+```bash
+python -B -m experiments.run execute --run-dir results/a100-smoke-01 --resume
+python -B -m experiments.run status --run-dir results/a100-smoke-01
+python -B -m experiments.run summarize --run-dir results/a100-smoke-01
+python -B -m experiments.run archive --run-dir results/a100-smoke-01
+```
+
+Exit codes describe the selected stages: 0 means all selected stages completed;
+1 means failure; 2 means partial results or an unavailable stage. Overall run
+status still includes every configured stage, including pending stages.
+Use `--max-new-ppl-windows N` to intentionally stop after N additional PPL
+windows, then resume without changing the protocol. `--local-files-only` uses
+existing pinned caches. Data-only preparation is supported on CPU.
+
+Results include:
+
+- `status.json`: planned stages, attempts, return codes, options and durations.
+- `logs/`: combined worker stdout/stderr for every attempt.
+- `artifacts/<stage>/attempt-XXXX/`: stage metadata, worker PID, file hashes,
+  raw measurements, model/data information and checkpoints.
+- `summary/`: validated JSON, CSV tables and available plots. Missing metrics
+  produce no fabricated comparison rows or placeholder plots.
+- `archive_manifest.json`: SHA-256 checksums of the files included in the ZIP.
+
+Model comparison checks the same identified GPU, runtime, workload and input
+windows. Quality checks context/stride, dtype/device, NLL aggregation, target
+coverage and completion flags. A partial/smoke corpus is labelled in the PPL
+table and plot. A single completed model never produces an INT4 comparison.
+
+`summarize` and `archive` inspect the stored run and can be used after copying
+results to another machine. They do not require the current machine to match
+the measurement environment. `--no-plots` exports JSON/CSV without Matplotlib.
+Execution/export locks prevent concurrent changes to one run directory.
+
+Run directories inside the repository must be ignored by Git. Archives default
+to `results/<run_id>.zip`; existing archives are preserved, so select a new
+`--output` after a resumed run. The ZIP includes all raw attempts and logs. Source files and pretrained weights
+are kept separately. Keep the recorded source commit and any uncommitted changes
+alongside the archive.
+
+Environment metadata includes installed distribution versions and selected CUDA
+controls, rather than a complete environment-variable dump. Notebook source
+hashing includes cell contents and tags, while ignoring outputs and execution
+counters, so normal Jupyter autosaves do not invalidate a running experiment.
+
+The direct dependency versions were checked in the local CPU test environment.
+Torch 2.8.0/CUDA 12.6 and Triton 3.4.0 follow the existing A100 matrix runtime;
+the combined full-model environment still needs the A100 smoke check. Dependency
+changes require a new prepared run.
+
+## A100 notebook
+
+Open `notebooks/a100_run.ipynb` from the repository checkout and run cells in
+order. Set the profile, run ID and optional resume flag in its parameter cell.
+It calls the same CLI and creates a timestamped ZIP for return. Installation
+is disabled by default; enabling it targets Linux/Python 3.12. Colab download
+is optional. The source notebook is stored without outputs.
+
+Local validation executed every notebook cell in data-only offline CPU mode
+using the pinned cached WikiText-2. GPU stages, model weights and CUDA timings
+were not executed by that check. The full profile and final BF16/INT4 comparison
+must be run on the same A100.
+
+Energy remains an optional later experiment. Enabling it in the protocol records
+an unavailable runner stage until it is connected; the existing standalone
+`benchmarks.energy --tuning-file <completed matrices/matmul.json>` remains usable.

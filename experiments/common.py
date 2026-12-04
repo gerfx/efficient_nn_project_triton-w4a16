@@ -8,6 +8,7 @@ import importlib.metadata
 import io
 import json
 import math
+import os
 import platform
 import re
 import subprocess
@@ -18,7 +19,7 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 PACKAGE_NAMES = (
     "torch", "triton", "transformers", "datasets",
-    "accelerate", "safetensors", "numpy",
+    "accelerate", "safetensors", "numpy", "huggingface_hub", "tokenizers", "matplotlib",
 )
 
 
@@ -172,6 +173,29 @@ def _git(root: Path, *args: str, data: bytes | None = None) -> bytes:
     return result.stdout
 
 
+def source_file_hash(path: Path, content: bytes) -> str:
+    if path.suffix == ".ipynb":
+        notebook = json.loads(content.decode("utf-8"))
+        cells = [
+            {"cell_type": cell["cell_type"], "source": "".join(cell.get("source", [])),
+             "tags": cell.get("metadata", {}).get("tags", [])}
+            for cell in notebook["cells"]
+        ]
+        return canonical_hash({"nbformat": notebook["nbformat"], "cells": cells})
+    return hashlib.sha256(content).hexdigest()
+
+
+def source_fingerprint(commit: str, files: dict) -> str:
+    normalized = {
+        name: (
+            {key: value for key, value in info.items() if key != "git_blob"}
+            if name.endswith(".ipynb") and info is not None else info
+        )
+        for name, info in files.items()
+    }
+    return canonical_hash({"commit": commit, "files": normalized})
+
+
 def capture_source(root: Path) -> dict:
     """Hash tracked and nonignored untracked files without writing to Git."""
     head = _git(root, "rev-parse", "HEAD").decode().strip()
@@ -215,14 +239,14 @@ def capture_source(root: Path) -> dict:
             blob = _git(root, "hash-object", "--path", name, "--stdin", data=content).decode().strip()
         else:
             raise ValueError(f"Unsupported source entry: {name}")
-        files[name] = {"sha256": hashlib.sha256(content).hexdigest(), "git_blob": blob}
+        files[name] = {"sha256": source_file_hash(path, content), "git_blob": blob}
         if name in indexed and blob != indexed[name][1]:
             unstaged.append(name)
     return {
         "commit": head, "branch": branch,
         "dirty": bool(staged or unstaged or untracked),
         "staged_paths": staged, "modified_paths": unstaged, "untracked_paths": sorted(untracked),
-        "source_sha256": canonical_hash({"commit": head, "files": files}),
+        "source_sha256": source_fingerprint(head, files),
         "files": files,
     }
 
@@ -262,6 +286,11 @@ def capture_environment() -> dict:
         "python": platform.python_version(), "platform": platform.platform(),
         "python_implementation": sys.implementation.name,
         "packages": packages, "nvidia_smi": gpu_info,
+        "installed_packages": {item.metadata["Name"]: item.version for item in importlib.metadata.distributions() if item.metadata["Name"]},
+        "cuda_environment": {key: os.environ.get(key) for key in (
+            "CUDA_VISIBLE_DEVICES", "CUDA_DEVICE_ORDER", "CUBLAS_WORKSPACE_CONFIG", "PYTORCH_CUDA_ALLOC_CONF",
+            "CUDA_LAUNCH_BLOCKING", "NVIDIA_TF32_OVERRIDE",
+        )},
     }
 
 
@@ -272,7 +301,13 @@ def prepare_run(config_path: Path, output_root: Path, run_id: str, source_root: 
     output = output_root.resolve() / run_id
     if output.exists():
         raise FileExistsError(f"Run directory already exists: {output}")
-    source = capture_source(source_root.resolve())
+    source_root = source_root.resolve()
+    if output.is_relative_to(source_root):
+        try:
+            _git(source_root, "check-ignore", "--", (output / "manifest.json").relative_to(source_root).as_posix())
+        except RuntimeError as error:
+            raise ValueError("Run directories inside the repository must be ignored by Git") from error
+    source = capture_source(source_root)
     environment = capture_environment()
     identity = {
         "schema_version": SCHEMA_VERSION,
