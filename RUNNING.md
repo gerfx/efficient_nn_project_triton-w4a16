@@ -5,6 +5,9 @@ A100. Initial model and dataset downloads require Internet access and sufficient
 disk space. Keep Hugging Face caches outside the source directory. Use an
 otherwise idle GPU for timing and board-energy measurements.
 
+Docker users can follow [DOCKER.md](DOCKER.md) instead of installing Python
+dependencies on the host. Native and container experiments use the same CLI.
+
 ## Install the fixed environment
 
 ```bash

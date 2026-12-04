@@ -189,7 +189,7 @@ def source_file_hash(path: Path, content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def source_fingerprint(commit: str, files: dict) -> str:
+def source_fingerprint(commit: str | None, files: dict) -> str:
     normalized = {
         name: (
             {key: value for key, value in info.items() if key != "git_blob"}

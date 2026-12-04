@@ -30,6 +30,17 @@ A100 reports cover [latency and tuned configs](results/a100-matmul.json) and [GP
 For the compatible Triton quantizer and Llama integration, see [Llama INT4 integration](llama_int4_reference/README.md).
 
 
+## Docker
+
+See [DOCKER.md](DOCKER.md) for a Linux/amd64 image, local CPU checks, A100/NVML
+requirements, persistent cache/results and smoke/full commands. The container
+uses the same experiment package; native execution remains available.
+
+```bash
+docker build --platform linux/amd64 -t w4a16:a100 .
+docker run --rm w4a16:a100 check --config configs/smoke.json --stages data --no-plots
+```
+
 ## A100 execution package
 
 See [RUNNING.md](RUNNING.md) for the complete smoke → full sequence, fixed

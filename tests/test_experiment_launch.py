@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import torch
 
-from experiments.bundle import build_bundle
+from experiments.bundle import build_bundle, write_image_manifest
 from experiments.common import atomic_json, canonical_hash, capture_source, load_config, prepare_run, source_file_hash, source_fingerprint
 from experiments.launch import launch_run
 from experiments.preflight import check_environment
@@ -120,6 +120,31 @@ class DistributionTests(unittest.TestCase):
         source["files"]["private.env"] = {"sha256": "a" * 64, "git_blob": "b" * 40}
         with patch("experiments.bundle.capture_source", return_value=source), self.assertRaises(ValueError):
             build_bundle(self.root, self.root.parent / "bad.zip")
+
+
+    def test_image_manifest_records_exact_source_without_git(self):
+        manifest = write_image_manifest(self.root, commit="c" * 40)
+        self.assertTrue(manifest.is_file())
+        with patch("experiments.common._git", side_effect=AssertionError("Git must not be used")):
+            captured = capture_source(self.root)
+        self.assertEqual(captured["commit"], "c" * 40)
+        self.assertEqual(captured["distribution"], "source_bundle")
+        self.assertEqual(captured["source_sha256"], read_json(manifest)["source"]["source_sha256"])
+        self.assertTrue(all(info["git_blob"] is None for info in captured["files"].values()))
+
+    def test_image_manifest_preserves_bundle_and_rejects_wrong_commit(self):
+        root, _ = self.unpack()
+        write_image_manifest(root, commit="a" * 40)
+        self.assertEqual(capture_source(root)["source_sha256"], self.source["source_sha256"])
+        with self.assertRaises(ValueError):
+            write_image_manifest(root, commit="c" * 40)
+        with self.assertRaises(ValueError):
+            write_image_manifest(root, commit="main")
+
+    def test_image_manifest_rejects_unexpected_files(self):
+        (self.root / "private.env").write_text("EXAMPLE=value", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            write_image_manifest(self.root)
 
 
 class PreflightTests(unittest.TestCase):
