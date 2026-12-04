@@ -405,4 +405,3 @@ class EnergyWorkflowTests(RunFixture):
 
 if __name__ == "__main__":
     unittest.main()
-

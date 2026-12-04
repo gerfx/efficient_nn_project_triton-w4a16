@@ -175,4 +175,3 @@ def convert_model(model, config: dict) -> dict:
         "unique_model_storage_bytes_after": model_storage(model)["unique_storage_bytes"],
         "preparation_excluded_from_forward_measurements": True,
     }
-

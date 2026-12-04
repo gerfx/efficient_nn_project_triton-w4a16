@@ -146,4 +146,3 @@ def benchmark_energy(
         raise
     atomic_json(output_path, report)
     return report
-
