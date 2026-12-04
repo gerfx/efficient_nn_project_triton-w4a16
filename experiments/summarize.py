@@ -59,7 +59,7 @@ def validate_speed_report(
         report["environment"]["device"] != config["device"]
         or report["protocol"].get("backend") in (None, "", "reference", "pytorch_reference")
         or (variant == "bf16" and report["protocol"].get("backend") != "torch")
-        or (variant == "int4" and report["protocol"].get("backend") == "torch")
+        or (variant == "int4" and report["protocol"].get("backend") != "triton")
         or not _positive(report["storage"]["unique_storage_bytes"])
     ):
         raise ValueError("Model backend, storage or device does not match the protocol")
@@ -121,7 +121,7 @@ def validate_ppl_report(
         or signature.get("use_cache") is not False or signature.get("batch_size") != 1
         or signature.get("run", {}).get("backend") in (None, "", "reference", "pytorch_reference")
         or (variant == "bf16" and signature["run"].get("backend") != "torch")
-        or (variant == "int4" and signature["run"].get("backend") == "torch")
+        or (variant == "int4" and signature["run"].get("backend") != "triton")
     ):
         raise ValueError("PPL compute path differs from the BF16 protocol")
     context, stride = config["ppl"]["context"], config["ppl"]["stride"]

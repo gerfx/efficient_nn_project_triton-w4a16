@@ -113,5 +113,23 @@ class RunPreparationTests(unittest.TestCase):
                 self.prepare(run_id)
 
 
+    def test_tuning_file_contents_are_part_of_environment_identity(self):
+        import os
+        from experiments.common import capture_environment
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tuning.json"
+            path.write_text('{"cases": []}', encoding="utf-8")
+            with patch.dict(os.environ, {"W4A16_TUNING_FILE": str(path)}):
+                first = capture_environment()["w4a16_tuning"]
+                path.write_text('{"cases": [1]}', encoding="utf-8")
+                second = capture_environment()["w4a16_tuning"]
+                self.assertEqual(first["path"], second["path"])
+                self.assertNotEqual(first["sha256"], second["sha256"])
+                path.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    capture_environment()
+
+
 if __name__ == "__main__":
     unittest.main()

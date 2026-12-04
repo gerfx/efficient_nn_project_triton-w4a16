@@ -57,6 +57,14 @@ def fixture_corpus(config):
     })
 
 
+def fixture_conversion():
+    return {
+        "status": "complete", "backend": "triton", "converted_count": 1,
+        "linear_count_before": 1, "linear_count_after": 0,
+        "excluded_linear_layers": [], "quantize_lm_head": True,
+    }
+
+
 def fixture_speed(config, manifest, corpus, variant):
     latency = 2.0 if variant == "bf16" else 1.0
     cases = []
@@ -131,8 +139,19 @@ def write_attempt(run, config, manifest, stage, attempt, status="complete"):
         save_corpus(corpus, artifact / "corpus")
         result["artifacts"]["corpus"] = "corpus"
     if stage in ("bf16", "int4") and status == "complete":
-        atomic_json(artifact / "model.json", fixture_speed(config, manifest, corpus, stage))
-        atomic_json(artifact / "ppl_result.json", fixture_ppl(config, manifest, corpus, stage))
+        speed = fixture_speed(config, manifest, corpus, stage)
+        ppl = fixture_ppl(config, manifest, corpus, stage)
+        if stage == "int4":
+            conversion = fixture_conversion()
+            speed["protocol"]["int4_conversion_sha256"] = canonical_hash(conversion)
+            ppl["protocol"]["run"]["int4_conversion_sha256"] = canonical_hash(conversion)
+            atomic_json(artifact / "conversion.json", conversion)
+            atomic_json(artifact / "backend_check.json", {
+                "status": "complete", "run_fingerprint": manifest["run_fingerprint"],
+            })
+            result["artifacts"].update(conversion="conversion.json", backend_check="backend_check.json")
+        atomic_json(artifact / "model.json", speed)
+        atomic_json(artifact / "ppl_result.json", ppl)
         atomic_json(artifact / "ppl_checkpoint.json", {})
         result["artifacts"].update(model="model.json", ppl="ppl_result.json", checkpoint="ppl_checkpoint.json")
     _save_result(artifact, result)
@@ -215,7 +234,7 @@ class IdentityTests(RunFixture):
 
 
 class ExecutionTests(RunFixture):
-    def test_stages_use_separate_process_commands_and_int4_stays_unavailable(self):
+    def test_separate_process_commands_preserve_unavailable_worker_status(self):
         state, code, child = self.execute()
         self.assertEqual(code, 2)
         self.assertEqual(state["stages"]["bf16"]["status"], "complete")
@@ -254,12 +273,29 @@ class ExecutionTests(RunFixture):
         self.assertEqual(code, 0)
         self.assertEqual(len(state["stages"]["data"]["attempts"]), 2)
 
-    def test_unavailable_int4_does_not_require_a_data_run(self):
+    def test_int4_selection_automatically_prepares_data(self):
         state, code, child = self.execute(stages=["int4"])
         self.assertEqual(code, 2)
-        self.assertEqual(child.call_count, 1)
-        self.assertEqual(state["stages"]["data"]["status"], "pending")
+        self.assertEqual(child.call_count, 2)
+        self.assertEqual(state["stages"]["data"]["status"], "complete")
         self.assertEqual(state["stages"]["int4"]["status"], "unavailable")
+
+    def test_failed_data_blocks_both_model_workers(self):
+        def fail_data(command, log):
+            state = read_json(self.run / "status.json")
+            attempt = state["stages"]["data"]["attempts"][-1]
+            write_attempt(self.run, self.config, self.manifest, "data", attempt, "failed")
+            return 1
+        with (
+            patch("experiments.workflow.capture_source", return_value=self.source),
+            patch("experiments.workflow.capture_environment", return_value=ENVIRONMENT),
+            patch("experiments.workflow._run_child", side_effect=fail_data) as child,
+        ):
+            state, code = execute_run(self.run, stages=["bf16", "int4"])
+        self.assertEqual(code, 1)
+        self.assertEqual(child.call_count, 1)
+        self.assertEqual(state["stages"]["int4"]["attempts"], [])
+        self.assertEqual(state["stages"]["bf16"]["attempts"], [])
 
     def test_failed_matrices_do_not_block_independent_baseline(self):
         def child(command, log):
@@ -326,7 +362,8 @@ class ExportTests(RunFixture):
         state = read_json(self.run / "status.json")
         attempt = state["stages"]["int4"]["attempts"][-1]
         artifact = self.run / attempt["artifact_dir"]
-        (artifact / "result.json").unlink()
+        for file in artifact.iterdir():
+            file.unlink()
         artifact.rmdir()
         write_attempt(self.run, self.config, self.manifest, "int4", attempt)
         report = read_json(artifact / "model.json")
@@ -437,6 +474,106 @@ class WorkerResumeTests(RunFixture):
         self.assertEqual(resumed["protocol"]["device"], "cpu")
         with self.assertRaisesRegex(ValueError, "compute path"):
             validate_ppl_report(resumed, self.config, self.manifest, fixture_corpus(self.config).metadata, "bf16")
+
+
+    def test_int4_worker_acceptance_conversion_and_ppl_resume(self):
+        from transformers import LlamaConfig, LlamaForCausalLM
+        from experiments.worker import run_stage
+
+        previous_threads = torch.get_num_threads()
+        torch.set_num_threads(1)
+        self.addCleanup(torch.set_num_threads, previous_threads)
+        self.execute(stages=["data"])
+        events = []
+
+        def accept(config, *, run_fingerprint, output_path):
+            events.append("accept")
+            atomic_json(output_path, {"status": "complete", "run_fingerprint": run_fingerprint})
+
+        def model_loader(*args, **kwargs):
+            events.append("load")
+            config = LlamaConfig(
+                vocab_size=32, hidden_size=16, intermediate_size=32, num_hidden_layers=1,
+                num_attention_heads=2, num_key_value_heads=1, use_cache=False,
+            )
+            return LlamaForCausalLM(config).eval()
+
+        def convert(model, config):
+            events.append("convert")
+            return fixture_conversion()
+
+        def benchmark(model, corpus, config, protocol, output_path):
+            events.append("speed")
+            report = fixture_speed(config, self.manifest, corpus, "int4")
+            report["protocol"] = protocol
+            atomic_json(output_path, report)
+            return report
+
+        def register(number):
+            state = read_json(self.run / "status.json")
+            entry = state["stages"]["int4"]
+            entry["attempts"].append({
+                "number": number, "artifact_dir": f"artifacts/int4/attempt-{number:04d}",
+                "log": f"logs/int4-{number:04d}.log", "status": "running",
+            })
+            entry["status"] = "running"
+            atomic_json(self.run / "status.json", state)
+
+        register(1)
+        with (
+            patch("experiments.workflow.capture_source", return_value=self.source),
+            patch("experiments.workflow.capture_environment", return_value=ENVIRONMENT),
+            patch("experiments.int4.check_backend", side_effect=accept),
+            patch("experiments.int4.convert_model", side_effect=convert),
+            patch("experiments.model.load_bf16_baseline", side_effect=model_loader),
+            patch("experiments.model.a100_environment", return_value=GPU),
+            patch("experiments.model.benchmark_model", side_effect=benchmark) as speed,
+        ):
+            self.assertEqual(run_stage(self.run, "int4", 1, max_new_ppl_windows=1), 2)
+            state = read_json(self.run / "status.json")
+            state["stages"]["int4"]["status"] = "partial"
+            state["stages"]["int4"]["attempts"][-1]["status"] = "partial"
+            atomic_json(self.run / "status.json", state)
+            register(2)
+            self.assertEqual(run_stage(self.run, "int4", 2, previous="artifacts/int4/attempt-0001"), 0)
+            self.assertEqual(speed.call_count, 1)
+        self.assertEqual(events, ["accept", "load", "convert", "speed", "accept", "load", "convert"])
+        artifact = self.run / "artifacts/int4/attempt-0002"
+        result = read_json(artifact / "result.json")
+        self.assertEqual(result["backend"], "triton")
+        self.assertEqual(set(result["artifacts"]), {"backend_check", "conversion", "model", "ppl", "checkpoint"})
+        ppl = read_json(artifact / "ppl_result.json")
+        self.assertTrue(ppl["completed_selected_corpus"])
+        self.assertEqual(ppl["num_scored_tokens"], 255)
+        protocol = read_json(artifact / "model.json")["protocol"]
+        self.assertEqual(protocol, ppl["protocol"]["run"])
+        self.assertEqual(protocol["int4_conversion_sha256"], canonical_hash(read_json(artifact / "conversion.json")))
+        from experiments.workflow import validate_result
+        validate_result(self.run, "int4", {"number": 2, "artifact_dir": "artifacts/int4/attempt-0002"}, self.manifest)
+
+    def test_int4_acceptance_failure_stops_before_model_loading(self):
+        from experiments.worker import run_stage
+
+        self.execute(stages=["data"])
+        state = read_json(self.run / "status.json")
+        entry = state["stages"]["int4"]
+        entry["status"] = "running"
+        entry["attempts"].append({
+            "number": 1, "artifact_dir": "artifacts/int4/attempt-0001",
+            "log": "logs/int4-0001.log", "status": "running",
+        })
+        atomic_json(self.run / "status.json", state)
+        with (
+            patch("experiments.workflow.capture_source", return_value=self.source),
+            patch("experiments.workflow.capture_environment", return_value=ENVIRONMENT),
+            patch("experiments.int4.check_backend", side_effect=RuntimeError("kernel check failed")),
+            patch("experiments.model.load_bf16_baseline") as load,
+        ):
+            self.assertEqual(run_stage(self.run, "int4", 1), 1)
+            load.assert_not_called()
+        result = read_json(self.run / "artifacts/int4/attempt-0001/result.json")
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["artifacts"], {})
 
 
 if __name__ == "__main__":

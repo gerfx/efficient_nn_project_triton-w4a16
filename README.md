@@ -72,10 +72,11 @@ one BOS token if the tokenizer provides it. Model speed uses forward with full
 logits, batch 1, no loss, and no KV cache. Warmup counts and repeat counts are
 initial settings to validate on the target GPU before final measurements.
 
-The configurations describe intended experiments. Compatible Triton Llama
-integration is available in llama_int4_reference; the experiment runner is not
-connected to it yet. Energy measurement is disabled by default; the existing
-matrix energy benchmark remains available as a separate command above.
+The configurations describe intended experiments. The runner connects the
+compatible Triton Llama integration in llama_int4_reference for INT4 model
+measurements. GPU acceptance and the full BF16/INT4 comparison still require
+an A100 run. Energy measurement is disabled by default; the existing matrix
+energy benchmark remains available as a separate command above.
 
 
 ## WikiText-2 data and perplexity
@@ -305,10 +306,11 @@ python -B -m experiments.run execute --run-dir results/a100-smoke-01
 ```
 
 The default stage order is data, matrices, BF16, then INT4. Every stage runs in a
-new Python process; model variants are never held in the same process. The fused
-INT4 model integration is currently unavailable. That stage records `unavailable`
-and does not substitute the reference implementation. The independent stages
-can be selected explicitly:
+new Python process; model variants are never held in the same process. The INT4
+stage explicitly uses the native Triton quantizer and fused matmul through
+`llama_int4_reference.int4_llama.quantize_llama`. An acceptance or conversion
+failure records `failed` and stops that model worker. Independent stages can
+be selected explicitly:
 
 ```bash
 python -B -m experiments.run execute --run-dir results/a100-smoke-01 --resume --stages data matrices bf16
@@ -371,6 +373,56 @@ The direct dependency versions were checked in the local CPU test environment.
 Torch 2.8.0/CUDA 12.6 and Triton 3.4.0 follow the existing A100 matrix runtime;
 the combined full-model environment still needs the A100 smoke check. Dependency
 changes require a new prepared run.
+
+## INT4 model acceptance
+
+The INT4 worker first checks six small FP16 weight matrices on the selected
+A100: zeros, rounding ties, small values, aligned dimensions and padding.
+Packed INT8 weights and FP16 scales must match `quantize_ref` bitwise.
+Twelve BF16 matmuls (M=1 and M=17) are compared with the dequantized reference
+using the existing matrix benchmark tolerances, atol=0.01 and rtol=0.01.
+These are acceptance checks, separate from the required full matrix benchmarks.
+The worker writes `backend_check.json`, including diagnostics on a kernel failure,
+before loading pretrained model weights.
+
+The same pinned BF16 checkpoint is then converted in-place using
+`backend="triton", quantize_lm_head=True`. Source weights are explicitly
+converted to FP16 for the quantizer. The adapter verifies every original Linear
+was replaced, including lm_head (113 layers for the pinned 1B architecture).
+It checks the packed format, buffer dtypes, shapes, positive finite scales,
+and the absence of dense Linear weights. The original BF16 embedding is retained;
+lm_head receives a separate INT4 copy. The converted model is not cast to BF16
+again, preserving FP16 scales.
+
+`conversion.json` records replaced layer names, the original dense inventory,
+payload/scales sizes and unique model storage before/after conversion. Linear
+compression includes metadata and padding; it is separate from total model
+storage and measured peak VRAM. A tied BF16 embedding remains part of model memory.
+The conversion hash is included in both speed and PPL protocols and checked
+when resuming or exporting completed results.
+
+Quantization and acceptance are outside forward timing. After preparation,
+both model workers release unused allocator cache once, before forward checks
+and warmup. Timing repeats do not clear the cache. Resuming INT4 rechecks the
+backend and reconstructs the model; a matching completed speed report can then
+be reused while PPL continues.
+
+There is no automatic reference fallback for model measurements. CPU tests
+exercise the unchanged integration with explicit test substitutes for GPU
+operations; they do not establish Triton correctness or A100 performance.
+The combined A100 environment and pretrained 1B model still require a smoke run.
+
+The matrix stage retains the original benchmark and its PyTorch reference
+weight preparation, labelled `quantizer_implementation=pytorch_reference`.
+The native Triton quantizer is exercised by INT4 acceptance and model conversion;
+matrix timings measure the existing fused matmul rather than quantization.
+
+Model matmul uses the native default launch configuration unless
+`W4A16_TUNING_FILE` is set before preparing the run. The path and file SHA-256
+are recorded in environment identity; changing the file requires a new run.
+The native selector uses compatible report entries and falls back to defaults
+for other shapes or environments. A report produced later within the same
+prepared run is not automatically applied to the model.
 
 ## A100 notebook
 

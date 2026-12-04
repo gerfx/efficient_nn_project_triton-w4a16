@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import os
 import random
 import shutil
@@ -10,7 +11,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .common import atomic_json
+from .common import atomic_json, canonical_hash
 from .workflow import (
     STAGE_NAMES, file_hash, read_json, read_run, read_status, result_identity,
     safe_path, validate_result,
@@ -51,16 +52,36 @@ def _model_stage(
 
     corpus = load_corpus(_data_artifact(run_dir, config, manifest))
     _validate_wikitext(corpus, config)
+    conversion = None
+    if result["stage"] == "int4":
+        from .int4 import check_backend, convert_model
+
+        result["artifacts"]["backend_check"] = "backend_check.json"
+        check_backend(
+            config, run_fingerprint=manifest["run_fingerprint"],
+            output_path=artifact / "backend_check.json",
+        )
     model = load_bf16_baseline(config, local_files_only=local_files_only)
-    result["backend"] = "torch"
+    if result["stage"] == "int4":
+        conversion = convert_model(model, config)
+        atomic_json(artifact / "conversion.json", conversion)
+        result["artifacts"]["conversion"] = "conversion.json"
+    result["backend"] = "triton" if conversion is not None else "torch"
     protocol = {
         "run_fingerprint": manifest["run_fingerprint"],
-        "variant": result["stage"], "backend": "torch",
+        "variant": result["stage"], "backend": result["backend"],
     }
+    if conversion is not None:
+        protocol["int4_conversion_sha256"] = canonical_hash(conversion)
+    gc.collect()
+    torch.cuda.empty_cache()
+    _save_result(artifact, result)
     speed_path = artifact / "model.json"
     previous_speed = previous / "model.json" if previous else None
     if previous_speed and previous_speed.exists() and read_json(previous_speed).get("status") == "complete":
         validate_speed_report(read_json(previous_speed), config, manifest, corpus.metadata, result["stage"])
+        if read_json(previous_speed)["protocol"] != protocol:
+            raise ValueError("Current backend conversion differs from the saved model speed measurement")
         current_gpu = a100_environment(config["device"])
         saved_gpu = read_json(previous_speed)["environment"]
         if any(saved_gpu.get(key) != current_gpu.get(key) for key in ("gpu", "cuda_uuid", "device", "torch", "cuda_build")):
@@ -113,12 +134,7 @@ def run_stage(
     }
     _save_result(artifact, result)
     try:
-        if stage == "int4":
-            result.update(
-                status="unavailable",
-                error="A compatible fused INT4 model backend is not connected; no reference fallback was used",
-            )
-        elif stage == "energy":
+        if stage == "energy":
             result.update(
                 status="unavailable",
                 error="Energy is a separate later experiment; use benchmarks.energy with a completed matrix tuning report",
@@ -160,10 +176,16 @@ def run_stage(
     candidates = {
         "matrices": {"matrices": "matrices/matrix_run.json"},
         "bf16": {"model": "model.json", "ppl": "ppl_result.json"},
+        "int4": {
+            "model": "model.json", "ppl": "ppl_result.json",
+            "backend_check": "backend_check.json", "conversion": "conversion.json",
+        },
     }.get(stage, {})
     for name, relative in candidates.items():
         if (artifact / relative).is_file():
             result["artifacts"][name] = relative
+        else:
+            result["artifacts"].pop(name, None)
     _save_result(artifact, result)
     print(f"{stage}: {result['status']}", flush=True)
     return {"complete": 0, "partial": 2, "unavailable": 2, "failed": 1}[result["status"]]

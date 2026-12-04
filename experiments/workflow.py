@@ -101,7 +101,7 @@ def validate_result(directory: Path, stage: str, attempt: dict, manifest: dict) 
         raise ValueError("Invalid artifact map")
     required = {
         "data": {"corpus"}, "matrices": {"matrices", "tuning"},
-        "bf16": {"model", "ppl", "checkpoint"}, "int4": {"model", "ppl", "checkpoint"},
+        "bf16": {"model", "ppl", "checkpoint"}, "int4": {"model", "ppl", "checkpoint", "backend_check", "conversion"},
         "energy": {"energy"},
     }
     if result["status"] == "complete" and not required[stage].issubset(artifacts):
@@ -114,6 +114,25 @@ def validate_result(directory: Path, stage: str, attempt: dict, manifest: dict) 
             raise ValueError("Artifact directory has no recorded files")
         if not target.exists():
             raise ValueError("Artifact is missing")
+    if stage == "int4" and result["status"] == "complete":
+        conversion = read_json(safe_path(artifact, artifacts["conversion"]))
+        check = read_json(safe_path(artifact, artifacts["backend_check"]))
+        if (
+            conversion.get("status") != "complete" or conversion.get("backend") != "triton"
+            or conversion.get("converted_count", 0) <= 0
+            or conversion.get("converted_count") != conversion.get("linear_count_before")
+            or conversion.get("linear_count_after") != 0
+            or conversion.get("excluded_linear_layers") != []
+            or conversion.get("quantize_lm_head") is not True
+            or check.get("status") != "complete"
+            or check.get("run_fingerprint") != manifest["run_fingerprint"]
+        ):
+            raise ValueError("INT4 backend acceptance or layer coverage is incomplete")
+        for name in ("model", "ppl"):
+            report = read_json(safe_path(artifact, artifacts[name]))
+            protocol = report["protocol"] if name == "model" else report["protocol"]["run"]
+            if protocol.get("backend") != "triton" or protocol.get("int4_conversion_sha256") != canonical_hash(conversion):
+                raise ValueError("INT4 measurement does not match the accepted conversion")
     return result
 
 
@@ -205,7 +224,7 @@ def execute_run(
     selected = planned_stages(config) if stages is None else list(stages)
     if not selected or len(selected) != len(set(selected)) or any(stage not in planned_stages(config) for stage in selected):
         raise ValueError("Select unique stages configured for this run")
-    if "bf16" in selected and "data" not in selected:
+    if any(stage in selected for stage in ("bf16", "int4")) and "data" not in selected:
         selected.insert(0, "data")
     selected = [stage for stage in STAGE_NAMES if stage in selected]
     with execution_lock(directory):
@@ -221,7 +240,7 @@ def execute_run(
                 if result["status"] == "complete":
                     entry["status"] = "complete"
                     continue
-            if stage == "bf16" and state["stages"]["data"]["status"] != "complete":
+            if stage in ("bf16", "int4") and state["stages"]["data"]["status"] != "complete":
                 entry.update(status="failed", error="Data stage must complete before model evaluation")
                 state["status"] = "failed"
                 atomic_json(directory / "status.json", state)

@@ -282,7 +282,13 @@ def capture_environment() -> dict:
             gpu_info["error"] = "nvidia-smi failed"
     except (OSError, subprocess.TimeoutExpired, ValueError) as error:
         gpu_info["error"] = type(error).__name__
+    tuning_path = os.environ.get("W4A16_TUNING_FILE")
+    tuning = None
+    if tuning_path:
+        path = Path(tuning_path).resolve(strict=True)
+        tuning = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
     return {
+        "w4a16_tuning": tuning,
         "python": platform.python_version(), "platform": platform.platform(),
         "python_implementation": sys.implementation.name,
         "packages": packages, "nvidia_smi": gpu_info,
