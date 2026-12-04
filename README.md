@@ -26,3 +26,5 @@ python -m benchmarks.energy --tuning-file results/matmul.json
 ```
 
 A100 reports cover [latency and tuned configs](results/a100-matmul.json) and [GPU board energy](results/a100-energy.json). Set `W4A16_TUNING_FILE=results/a100-matmul.json` to reuse matching configs.
+
+For the compatible Triton quantizer and Llama integration, see [Llama INT4 integration](llama_int4_reference/README.md).
