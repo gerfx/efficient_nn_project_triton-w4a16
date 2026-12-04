@@ -226,6 +226,8 @@ def execute_run(
         raise ValueError("Select unique stages configured for this run")
     if any(stage in selected for stage in ("bf16", "int4")) and "data" not in selected:
         selected.insert(0, "data")
+    if "energy" in selected and "matrices" not in selected:
+        selected.insert(0, "matrices")
     selected = [stage for stage in STAGE_NAMES if stage in selected]
     with execution_lock(directory):
         if (directory / "status.json").exists() and not resume:
@@ -240,8 +242,9 @@ def execute_run(
                 if result["status"] == "complete":
                     entry["status"] = "complete"
                     continue
-            if stage in ("bf16", "int4") and state["stages"]["data"]["status"] != "complete":
-                entry.update(status="failed", error="Data stage must complete before model evaluation")
+            dependency = "data" if stage in ("bf16", "int4") else ("matrices" if stage == "energy" else None)
+            if dependency and state["stages"][dependency]["status"] != "complete":
+                entry.update(status="failed", error=f"Stage {dependency} must complete before {stage}")
                 state["status"] = "failed"
                 atomic_json(directory / "status.json", state)
                 continue

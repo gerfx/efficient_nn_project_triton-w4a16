@@ -30,11 +30,27 @@ A100 reports cover [latency and tuned configs](results/a100-matmul.json) and [GP
 For the compatible Triton quantizer and Llama integration, see [Llama INT4 integration](llama_int4_reference/README.md).
 
 
+## A100 execution package
+
+See [RUNNING.md](RUNNING.md) for the complete smoke → full sequence, fixed
+environment, resume and returned archives. The recommended `launch` command
+checks the environment and attempts archiving on preflight, experiment or
+plotting failure. A source ZIP includes SOURCE.json and runs without Git history.
+
+```bash
+python -m pip install -r requirements-a100.txt
+python -B -m experiments.run launch --config configs/smoke.json --run-id a100-smoke-01
+python -B -m experiments.run launch --config configs/full.json --run-id a100-full-01 --smoke-run results/a100-smoke-01
+```
+
+Full GPU launch requires a completed smoke run with matching code and environment.
+Low-level prepare/execute/export commands remain available for individual stages.
+
 ## Experiment protocols
 
 The experiment package provides run preparation, isolated stage execution and
-validated result export. Preparation requires Python 3.12 and Git, but no Python
-packages outside the standard library. GPU stages require the dependencies and
+validated result export. Preparation requires Python 3.12 and either a Git checkout or the included
+SOURCE.json distribution manifest, but no Python packages outside the standard library. GPU stages require the dependencies and
 A100 environment described below.
 
 From the repository root:
@@ -75,8 +91,8 @@ initial settings to validate on the target GPU before final measurements.
 The configurations describe intended experiments. The runner connects the
 compatible Triton Llama integration in llama_int4_reference for INT4 model
 measurements. GPU acceptance and the full BF16/INT4 comparison still require
-an A100 run. Energy measurement is disabled by default; the existing matrix
-energy benchmark remains available as a separate command above.
+an A100 run. Both profiles include matrix board-energy measurement after the
+verified matrix benchmark. The standalone energy command remains available.
 
 
 ## WikiText-2 data and perplexity
@@ -305,7 +321,7 @@ python -B -m experiments.run prepare --config configs/smoke.json --run-id a100-s
 python -B -m experiments.run execute --run-dir results/a100-smoke-01
 ```
 
-The default stage order is data, matrices, BF16, then INT4. Every stage runs in a
+The default stage order is data, matrices, BF16, INT4, then matrix energy. Every stage runs in a
 new Python process; model variants are never held in the same process. The INT4
 stage explicitly uses the native Triton quantizer and fused matmul through
 `llama_int4_reference.int4_llama.quantize_llama`. An acceptance or conversion
@@ -366,8 +382,10 @@ alongside the archive.
 
 Environment metadata includes installed distribution versions and selected CUDA
 controls, rather than a complete environment-variable dump. Notebook source
-hashing includes cell contents and tags, while ignoring outputs and execution
-counters, so normal Jupyter autosaves do not invalidate a running experiment.
+hashing includes computational cell contents and tags, while ignoring outputs,
+execution counters and the tagged launch-parameter cell. Configuration and
+launch options record parameter values. Changing profile, run ID or resume does
+not invalidate computational source identity; changing other code does.
 
 The direct dependency versions were checked in the local CPU test environment.
 Torch 2.8.0/CUDA 12.6 and Triton 3.4.0 follow the existing A100 matrix runtime;
@@ -437,6 +455,59 @@ using the pinned cached WikiText-2. GPU stages, model weights and CUDA timings
 were not executed by that check. The full profile and final BF16/INT4 comparison
 must be run on the same A100.
 
-Energy remains an optional later experiment. Enabling it in the protocol records
-an unavailable runner stage until it is connected; the existing standalone
-`benchmarks.energy --tuning-file <completed matrices/matmul.json>` remains usable.
+## Matrix board energy
+
+Both smoke and full profiles enable the energy stage. Selecting only energy
+automatically adds matrices as its dependency; a failed matrix stage blocks
+energy while independent model stages can continue.
+
+```bash
+python -B -m experiments.run execute --run-dir results/a100-smoke-01 --resume --stages energy
+```
+
+The adapter reuses NVML counter, CUDA graph capture and paired-window measurement
+from `benchmarks.energy`, without modifying the original benchmark. It uses
+exactly the completed matrix plan and its verified INT4 configurations:
+smoke M=1/N=47/K=129, full all five weight shapes at M=128/512/2048.
+GPU UUID, CUDA device, runtime, matrix report identity, seed and configuration
+are checked. Weights and inputs are regenerated in the same seeded order as
+matrices, using the explicitly labelled PyTorch reference weight preparation.
+A fresh correctness check uses the original matrix tolerances before energy
+measurement. Quantization, correctness checks, JIT, capture and calibration are
+outside measured windows.
+
+Measurements use the cumulative NVML board-energy counter, alternating BF16/INT4
+order across repeats and cases. Default windows are two seconds, with three
+paired repeats per case. Idle telemetry is recorded before and after the cases.
+Energy values include idle draw and other activity on the same board; they are
+not process, system or full-model energy, and idle energy is not subtracted.
+Use an otherwise idle A100. NVML requires Linux and a matching board UUID;
+missing counters or a non-advancing counter cause a recorded failed stage.
+
+The worker saves `energy.json` incrementally after completed cases, retaining
+the active case and error on failure. Resuming a failed energy attempt preserves
+its files and starts a fresh measurement attempt; a completed attempt is reused.
+Summary export validates raw counter deltas, durations, operation counts,
+measurement order, medians and ratios. It writes:
+
+- `summary/matrix_energy.csv`: median board joules/GEMM, watts and wall ms/GEMM.
+- `summary/energy_windows.csv`: individual paired windows and raw mJ counters.
+- `summary/matrix_energy.png`: gross board mJ/GEMM for BF16 and INT4.
+- The result archive includes raw energy attempts, logs and file checksums.
+
+Local CPU tests check adapter dispatch, result validation, failure handling and
+export using explicit substitutes for CUDA/NVML. Actual board-energy measurements
+require the A100 run.
+
+## Source distribution
+
+```bash
+python -B -m experiments.run bundle --output /path/outside/checkout/a100-source.zip
+```
+
+The source archive contains tracked and nonignored untracked project source files
+and SOURCE.json with base commit, source fingerprint and file checksums. Git
+history, environments, caches and generated run directories are excluded.
+The command rejects unexpected source entries and never overwrites an archive.
+A distribution preserves the exact source snapshot, including uncommitted files.
+Create a new source archive after changing code. Result archives are separate.

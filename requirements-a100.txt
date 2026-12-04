@@ -1,0 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.8.0+cu126
+triton==3.4.0
+-r requirements-experiments.txt

@@ -177,7 +177,11 @@ def source_file_hash(path: Path, content: bytes) -> str:
     if path.suffix == ".ipynb":
         notebook = json.loads(content.decode("utf-8"))
         cells = [
-            {"cell_type": cell["cell_type"], "source": "".join(cell.get("source", [])),
+            {"cell_type": cell["cell_type"], "source": (
+                 "<launch parameters recorded separately>"
+                 if "parameters" in cell.get("metadata", {}).get("tags", [])
+                 else "".join(cell.get("source", []))
+             ),
              "tags": cell.get("metadata", {}).get("tags", [])}
             for cell in notebook["cells"]
         ]
@@ -196,8 +200,73 @@ def source_fingerprint(commit: str, files: dict) -> str:
     return canonical_hash({"commit": commit, "files": normalized})
 
 
+
+def _bundle_generated(name: str) -> bool:
+    path = Path(name)
+    return (
+        any(part in {"__pycache__", ".pytest_cache", ".ipynb_checkpoints", ".venv", "venv"} for part in path.parts)
+        or path.suffix in {".pyc", ".pyo", ".pyd"}
+        or (path.parts[0] == "results" and (len(path.parts) > 2 or name.endswith((".zip", ".zip.tmp"))))
+    )
+
+
+def _capture_bundle(root: Path) -> dict:
+    proof = json.loads((root / "SOURCE.json").read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+    digest = proof.pop("bundle_sha256")
+    if proof.get("schema_version") != 1 or digest != canonical_hash(proof):
+        raise ValueError("Source distribution manifest is inconsistent")
+    saved = proof["source"]
+    if (
+        saved["source_sha256"] != source_fingerprint(saved["commit"], saved["files"])
+        or set(saved["files"]) != set(proof["archive_files_sha256"])
+    ):
+        raise ValueError("Source distribution provenance is inconsistent")
+    names = set(saved["files"])
+    for name in names:
+        path = root / name
+        if (
+            Path(name).is_absolute() or "\\" in name or not path.resolve().is_relative_to(root)
+            or any(part.is_symlink() for part in (path, *path.parents) if part.is_relative_to(root))
+        ):
+            raise ValueError("Invalid source distribution path")
+    names.update(
+        path.relative_to(root).as_posix() for path in root.rglob("*")
+        if (path.is_file() or path.is_symlink())
+        and path.relative_to(root).as_posix() != "SOURCE.json"
+        and not _bundle_generated(path.relative_to(root).as_posix())
+    )
+    files, changed, added = {}, [], []
+    for name in sorted(names):
+        path = root / name
+        if not path.exists():
+            files[name] = None
+        else:
+            if path.is_symlink() or not path.is_file():
+                raise ValueError(f"Invalid source distribution entry: {name}")
+            digest = source_file_hash(path, path.read_bytes())
+            previous = saved["files"].get(name)
+            files[name] = {
+                "sha256": digest,
+                "git_blob": previous["git_blob"] if previous and previous["sha256"] == digest else None,
+            }
+        if files[name] != saved["files"].get(name):
+            changed.append(name)
+        if name not in saved["files"]:
+            added.append(name)
+    return {
+        **saved, "files": files, "distribution": "source_bundle",
+        "dirty": bool(saved["dirty"] or changed),
+        "modified_paths": sorted(set(saved["modified_paths"]) | set(changed)),
+        "untracked_paths": sorted(set(saved["untracked_paths"]) | set(added)),
+        "source_sha256": source_fingerprint(saved["commit"], files),
+    }
+
+
 def capture_source(root: Path) -> dict:
     """Hash tracked and nonignored untracked files without writing to Git."""
+    root = Path(root).resolve()
+    if not (root / ".git").exists() and (root / "SOURCE.json").is_file():
+        return _capture_bundle(root)
     head = _git(root, "rev-parse", "HEAD").decode().strip()
     branch = _git(root, "branch", "--show-current").decode().strip() or None
     committed = {}
@@ -308,7 +377,11 @@ def prepare_run(config_path: Path, output_root: Path, run_id: str, source_root: 
     if output.exists():
         raise FileExistsError(f"Run directory already exists: {output}")
     source_root = source_root.resolve()
-    if output.is_relative_to(source_root):
+    if output.is_relative_to(source_root) and (source_root / "SOURCE.json").is_file() and not (source_root / ".git").exists():
+        relative = output.relative_to(source_root)
+        if len(relative.parts) < 2 or relative.parts[0] != "results":
+            raise ValueError("Run directories in source distributions must be under results/")
+    elif output.is_relative_to(source_root):
         try:
             _git(source_root, "check-ignore", "--", (output / "manifest.json").relative_to(source_root).as_posix())
         except RuntimeError as error:

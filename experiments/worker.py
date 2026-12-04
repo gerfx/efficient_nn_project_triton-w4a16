@@ -135,10 +135,24 @@ def run_stage(
     _save_result(artifact, result)
     try:
         if stage == "energy":
-            result.update(
-                status="unavailable",
-                error="Energy is a separate later experiment; use benchmarks.energy with a completed matrix tuning report",
+            from .energy import benchmark_energy
+
+            entry = read_status(run_dir, config, manifest)["stages"]["matrices"]
+            if entry["status"] != "complete" or not entry["attempts"]:
+                raise ValueError("A completed matrix stage is required for energy")
+            attempt_record = entry["attempts"][-1]
+            matrix_result = validate_result(run_dir, "matrices", attempt_record, manifest)
+            if matrix_result["status"] != "complete":
+                raise ValueError("Matrix result is incomplete")
+            matrix_directory = safe_path(run_dir, attempt_record["artifact_dir"])
+            benchmark_energy(
+                config, run_fingerprint=manifest["run_fingerprint"],
+                matrix_report_path=safe_path(matrix_directory, matrix_result["artifacts"]["matrices"]),
+                tuning_path=safe_path(matrix_directory, matrix_result["artifacts"]["tuning"]),
+                output_path=artifact / "energy.json",
             )
+            result["artifacts"]["energy"] = "energy.json"
+            result.update(status="complete", backend="benchmarks.energy_nvml_cuda_graph")
         else:
             import numpy as np
             import torch
@@ -174,6 +188,7 @@ def run_stage(
         result.update(status="failed", error={"type": type(error).__name__, "message": str(error)})
         traceback.print_exc()
     candidates = {
+        "energy": {"energy": "energy.json"},
         "matrices": {"matrices": "matrices/matrix_run.json"},
         "bf16": {"model": "model.json", "ppl": "ppl_result.json"},
         "int4": {
