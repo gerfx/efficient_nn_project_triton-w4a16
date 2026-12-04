@@ -27,6 +27,8 @@ python -m benchmarks.energy --tuning-file results/matmul.json
 
 A100 reports cover [latency and tuned configs](results/a100-matmul.json) and [GPU board energy](results/a100-energy.json). Set `W4A16_TUNING_FILE=results/a100-matmul.json` to reuse matching configs.
 
+For the compatible Triton quantizer and Llama integration, see [Llama INT4 integration](llama_int4_reference/README.md).
+
 
 ## Experiment protocols
 
@@ -70,9 +72,9 @@ one BOS token if the tokenizer provides it. Model speed uses forward with full
 logits, batch 1, no loss, and no KV cache. Warmup counts and repeat counts are
 initial settings to validate on the target GPU before final measurements.
 
-The configurations describe intended experiments. The fused INT4 model backend
-is not yet connected. Full-model INT4 measurements require compatible integration
-with the kernel format. Energy measurement is disabled by default; the existing
+The configurations describe intended experiments. Compatible Triton Llama
+integration is available in llama_int4_reference; the experiment runner is not
+connected to it yet. Energy measurement is disabled by default; the existing
 matrix energy benchmark remains available as a separate command above.
 
 
