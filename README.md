@@ -210,3 +210,82 @@ not overwritten by a new benchmark invocation. CPU tests cover storage aliases,
 BF16 tiny-Llama forward, device guards, and mocked CUDA event/memory bookkeeping.
 Real CUDA event timings and allocator measurements still require the A100 smoke
 run; no A100 model performance results have been produced by the CPU checks.
+
+
+## Matrix experiments
+
+`experiments.matrices.benchmark_matrices` uses the existing
+`benchmarks.matmul._prepare_weights` and `_benchmark_case` functions. Candidate
+verification, launch configurations, selection and confirmation remain in the
+original benchmark. The experiment adapter does not replace the tuner or kernels.
+
+`load_matrix_inventory` reads the pinned model configuration and builds a BF16
+meta model to list Linear shapes, without loading pretrained weights.
+`matrix_plan` validates the model revision and inventory, including `lm_head`.
+The full plan includes every actual model shape at M=128/512/2048, adding cases
+for any additional shapes. Missing required shapes are rejected. The pinned
+Llama configuration yields 15 pairs; smoke uses the existing M=1, N=47, K=129 case.
+
+From a matrix worker with a validated current run manifest:
+
+```python
+from experiments.matrices import benchmark_matrices
+
+report = benchmark_matrices(
+    config,
+    run_fingerprint=manifest["run_fingerprint"],
+    output_directory=run_directory / "matrices",
+)
+```
+
+The stage requires an A100 with native BF16. It records the device, GPU/software
+environment, configuration and benchmark source hashes, model inventory, seed,
+and expected cases. An existing output directory is rejected.
+
+The existing benchmark generates synthetic FP16 weights. The baseline stores
+those values in BF16; INT4 weights are prepared by the existing
+PyTorch `quantize_ref`. Inputs are shared BF16 matrices. This preparation path
+is labelled `pytorch_reference` and does not implement a Triton quantization kernel.
+
+After the existing tuner selects a verified configuration, a separate pass
+collects all CUDA Graph samples for that configuration and the BF16 baseline.
+Both operations reuse a preallocated output; their order alternates across
+cases. Selection is unchanged by the additional measurements. The original
+tuning quantiles and the later sampling statistics remain separate in the report.
+
+The sampling API is
+[Triton 3.4 do_bench_cudagraph](https://github.com/triton-lang/triton/blob/v3.4.0/python/triton/testing.py#L55-L117)
+with `return_mode="all"`. Each sample represents the duration of a graph replay
+divided by the number of GEMMs captured in that graph. Reports retain the samples,
+median/min/max, sample standard deviation and BF16/INT4 speedup. These timings
+cover preallocated graph operations; Python wrapper and full-model latency have
+different measurement scopes.
+
+Checks outside the timer record two distinct errors:
+
+- Selected kernel against multiplication with BF16-rounded dequantized weights.
+- Dequantized-weight multiplication against the BF16 baseline, including baseline
+  rounding from the synthetic FP16 source.
+
+Error summaries include maximum absolute error, RMSE and relative L2 error.
+The original benchmark tolerances remain unchanged. Reference weights are
+dequantized in chunks during validation, outside the measured INT4 operation.
+
+Storage metadata separates packed payload, scales, minimum row-packed bytes,
+group padding bytes and unused tail nibbles for odd K. Payload and total
+compression ratios are reported separately. Total storage includes scales;
+fourfold payload compression does not imply fourfold total or full-model savings.
+
+The output directory contains:
+
+- `matrix_run.json`: run metadata, the complete returned benchmark records,
+  additional samples, errors and storage breakdown. It is updated after each
+  completed tuning/measurement step; failures retain diagnostics and prior cases.
+- `matmul.json`: the native-format tuning report, written only after every planned
+  case and additional check succeeds. It is compatible with `W4A16_TUNING_FILE`
+  and `benchmarks.energy --tuning-file`.
+
+CPU tests cover plan completeness, padding, error metrics, graph sampling API
+calls, report compatibility, failure retention and overwrite protection. Stored
+A100 cases are checked as data; they are not rerun by these tests. Actual matrix
+timings and CUDA Graph compatibility require the A100 smoke run.
